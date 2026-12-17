@@ -67,7 +67,7 @@ q5m.js provides comprehensive TypeScript type definitions through the `Types` na
 ### Basic Usage
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 // Use type definitions in your extension
 type MyCircuitInstruction = Types.CircuitInstruction;
@@ -93,7 +93,7 @@ The type system is organized into logical namespaces:
 ### 1. Plugin Development
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 class MyExtensionPlugin implements Types.Plugin {
   id: Types.PluginId = 'my-extension';
@@ -116,7 +116,7 @@ class MyExtensionPlugin implements Types.Plugin {
 ### 2. Custom Gate Development
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 interface MyCustomGate extends Types.QuantumGateMatrix {
   name: 'my_custom_gate';
@@ -128,7 +128,7 @@ interface MyCustomGate extends Types.QuantumGateMatrix {
 ### 3. State Analysis Extensions
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 class StateAnalyzer {
   analyze(state: QubitState): Types.StateAnalysis.StateComparison {
@@ -195,7 +195,7 @@ declare module 'q5m' {
 Use branded types for enhanced type safety:
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 // Use quantum-specific branded types
 function applyGateToQubit(
@@ -211,7 +211,7 @@ function applyGateToQubit(
 Leverage utility types for complex type manipulations:
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 // Deep partial configuration
 type PartialConfig = Types.DeepPartial<MyExtensionConfig>;
@@ -228,7 +228,7 @@ type HandlerParams = Types.Functions.Parameters<MyEventHandler>;
 Access stable internal APIs for advanced functionality:
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 class AdvancedExtension {
   private apiAccess: Types.InternalAPIAccess;
@@ -254,7 +254,7 @@ class AdvancedExtension {
 Extend visualization capabilities:
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 class CustomVisualizer implements Types.Visualization.RenderEngine {
   name = 'custom-visualizer';
@@ -287,7 +287,7 @@ import type {
   PluginConfig, 
   CircuitInstruction,
   StateAnalysis 
-} from 'q5m/types';
+} from '@q5m/q5m/types';
 ```
 
 ### 2. Extension Interface Implementation
@@ -327,7 +327,7 @@ const validator: Types.ValidationUtilities.PluginValidator<MyPlugin> = {
 ### Example 1: Chemistry Extension (@q5m/ext-chemistry)
 
 ```typescript
-import { Types, Circuit, QubitState } from 'q5m';
+import { Types, Circuit, QubitState } from '@q5m/q5m';
 
 // Declare module augmentation for chemistry-specific functionality
 declare module 'q5m' {
@@ -400,7 +400,7 @@ export { ChemistryExtensionPlugin, MoleculeData };
 ### Example 2: ZX-Calculus Extension (@q5m/ext-zx)
 
 ```typescript
-import { Types, Circuit } from 'q5m';
+import { Types, Circuit } from '@q5m/q5m';
 
 // ZX-calculus specific types
 interface ZXDiagram {
@@ -525,7 +525,7 @@ export { ZXCalculusPlugin, ZXDiagram, ZXSpider, ZXWire };
 ### Example 3: WebAssembly Acceleration Extension (@q5m/ext-wasm)
 
 ```typescript
-import { Types, Circuit, QubitState } from 'q5m';
+import { Types, Circuit, QubitState } from '@q5m/q5m';
 
 declare module 'q5m' {
   namespace Types.ExtensionAugmentation {
@@ -678,7 +678,7 @@ export { WasmAccelerationPlugin };
 When upgrading from previous versions, use the compatibility checking utilities:
 
 ```typescript
-import { Types } from 'q5m';
+import { Types } from '@q5m/q5m';
 
 const compatibility = Types.INTERNAL_API_VERSION;
 console.log(`Using API version: ${compatibility.major}.${compatibility.minor}.${compatibility.patch}`);

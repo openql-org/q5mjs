@@ -4,9 +4,9 @@
 
 ### Package Manager
 ```bash
-npm install q5m
+npm install @q5m/q5m
 # or
-yarn add q5m
+yarn add @q5m/q5m
 ```
 
 ### Browser CDN
