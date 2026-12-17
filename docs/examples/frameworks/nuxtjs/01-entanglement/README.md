@@ -207,7 +207,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       script: [{
-        src: 'https://cdn.jsdelivr.net/npm/q5m@latest/dist/q5m.min.js',
+        src: 'https://cdn.jsdelivr.net/npm/@q5m/q5m@latest/dist/q5m.min.js',
         defer: true
       }]
     }

@@ -10,7 +10,7 @@ When we measure a quantum state, we get a classical outcome according to Born's 
 - **Irreversibility**: The original superposition is destroyed
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 // Create superposition
 const circuit = new Circuit(1);
@@ -81,7 +81,7 @@ const result = Measurement.measureAs(state, 0, 'circular');
 You can define custom measurements using projection operators:
 
 ```typescript
-import { HermitianMatrices, complex } from 'q5m';
+import { HermitianMatrices, complex } from '@q5m/q5m';
 
 // Create custom projectors for a tilted basis
 const angle = Math.PI / 6; // 30 degrees

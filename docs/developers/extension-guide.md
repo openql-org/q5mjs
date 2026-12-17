@@ -18,7 +18,7 @@ mkdir my-quantum-extension
 cd my-quantum-extension
 npm init -y
 npm install --save-dev typescript @types/node
-npm install --save-peer q5m
+npm install --save-peer @q5m/q5m
 ```
 
 2. **Configure TypeScript**
@@ -48,8 +48,8 @@ import {
   Circuit,
   Q5mState,
   EXTENSION_API_VERSION 
-} from 'q5m/extsys';
-import type { PluginMetadata } from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
+import type { PluginMetadata } from '@q5m/q5m/extsys';
 
 export class MyQuantumExtension extends BasePlugin {
   readonly metadata: PluginMetadata = {
@@ -104,7 +104,7 @@ export class MyQuantumExtension extends BasePlugin {
 Access and manipulate quantum states using the extension API:
 
 ```typescript
-import { QubitState, Q5mState, RepType } from 'q5m/extsys';
+import { QubitState, Q5mState, RepType } from '@q5m/q5m/extsys';
 
 function analyzeState(state: QubitState) {
   // Get basic state information
@@ -130,7 +130,7 @@ function useAdvancedState() {
 Create and manipulate quantum circuits:
 
 ```typescript
-import { Circuit, Q5mGate } from 'q5m/extsys';
+import { Circuit, Q5mGate } from '@q5m/q5m/extsys';
 
 function createQuantumCircuit() {
   const circuit = new Circuit(3);
@@ -157,7 +157,7 @@ function customGateOperations() {
 Work with complex numbers efficiently:
 
 ```typescript
-import { Complex } from 'q5m/extsys';
+import { Complex } from '@q5m/q5m/extsys';
 
 function complexMath() {
   const c1 = new Complex(1, 2);
@@ -180,7 +180,7 @@ function complexMath() {
 ### Basic Plugin Structure
 
 ```typescript
-import { BasePlugin, QubitState, Q5mState, EXTENSION_API_VERSION } from 'q5m/extsys';
+import { BasePlugin, QubitState, Q5mState, EXTENSION_API_VERSION } from '@q5m/q5m/extsys';
 
 export class QuantumAnalyzerPlugin extends BasePlugin {
   readonly metadata = {
@@ -323,7 +323,7 @@ class EventDrivenPlugin extends BasePlugin {
 ### Extension API Error Handling
 
 ```typescript
-import { PluginError, PluginErrorType, QubitState } from 'q5m/extsys';
+import { PluginError, PluginErrorType, QubitState } from '@q5m/q5m/extsys';
 
 function safeOperation(state: QubitState) {
   try {
@@ -395,7 +395,7 @@ class RobustPlugin extends BasePlugin {
 ```typescript
 // test/my-extension.test.ts
 import { MyQuantumExtension } from '../src';
-import { pluginManager, PluginManager } from 'q5m/extsys';
+import { pluginManager, PluginManager } from '@q5m/q5m/extsys';
 
 describe('MyQuantumExtension', () => {
   let extension: MyQuantumExtension;
@@ -434,7 +434,7 @@ describe('MyQuantumExtension', () => {
 
 ```typescript
 // test/integration.test.ts
-import { Circuit, QubitState, Q5mState } from 'q5m/extsys';
+import { Circuit, QubitState, Q5mState } from '@q5m/q5m/extsys';
 import { MyQuantumExtension } from '../src';
 
 describe('Integration Tests', () => {
@@ -533,7 +533,7 @@ npm publish --access public
 Always check API version compatibility:
 
 ```typescript
-import { EXTENSION_API_VERSION } from 'q5m/extsys';
+import { EXTENSION_API_VERSION } from '@q5m/q5m/extsys';
 
 function initExtension() {
   console.log('Extension API Version:', EXTENSION_API_VERSION);
@@ -551,7 +551,7 @@ function initExtension() {
 Handle large quantum states efficiently:
 
 ```typescript
-import { QubitState, Q5mState, RepType } from 'q5m/extsys';
+import { QubitState, Q5mState, RepType } from '@q5m/q5m/extsys';
 
 function processLargeState(state: QubitState | Q5mState) {
   const qubits = state.numQuantum;
@@ -612,7 +612,7 @@ async function robustOperation() {
 Cache expensive computations:
 
 ```typescript
-import { QubitState, Q5mState, Profiler } from 'q5m/extsys';
+import { QubitState, Q5mState, Profiler } from '@q5m/q5m/extsys';
 
 class CachedAnalyzer {
   private cache = new Map<string, any>();

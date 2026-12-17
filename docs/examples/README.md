@@ -36,7 +36,7 @@ Interactive notebook-style examples:
 All examples use Q5M.js via CDN for simplicity:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/q5m@latest/dist/q5m.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@q5m/q5m@latest/dist/q5m.min.js"></script>
 ```
 
 ### Local Development

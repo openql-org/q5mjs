@@ -8,9 +8,9 @@ This plugin analyzes quantum states and provides detailed statistics and visuali
 
 ```typescript
 // src/quantum-state-analyzer.ts
-import { BasePlugin } from 'q5m/plugins';
-import { Internal } from 'q5m/internal';
-import type { PluginMetadata, QubitState, Complex } from 'q5m';
+import { BasePlugin } from '@q5m/q5m/plugins';
+import { Internal } from '@q5m/q5m/internal';
+import type { PluginMetadata, QubitState, Complex } from '@q5m/q5m';
 
 export interface StateAnalysis {
   entanglement: number;
@@ -295,9 +295,9 @@ This plugin provides advanced circuit optimization techniques.
 
 ```typescript
 // src/circuit-optimizer.ts
-import { BasePlugin } from 'q5m/plugins';
-import { Internal } from 'q5m/internal';
-import type { PluginMetadata, Circuit, Instruction } from 'q5m';
+import { BasePlugin } from '@q5m/q5m/plugins';
+import { Internal } from '@q5m/q5m/internal';
+import type { PluginMetadata, Circuit, Instruction } from '@q5m/q5m';
 
 export interface OptimizationResult {
   originalGateCount: number;
@@ -714,10 +714,10 @@ This plugin implements several quantum algorithms using the Internal API.
 
 ```typescript
 // src/algorithm-library.ts
-import { BasePlugin } from 'q5m/plugins';
-import { Internal } from 'q5m/internal';
-import { Circuit, QubitState } from 'q5m/core';
-import type { PluginMetadata } from 'q5m';
+import { BasePlugin } from '@q5m/q5m/plugins';
+import { Internal } from '@q5m/q5m/internal';
+import { Circuit, QubitState } from '@q5m/q5m/core';
+import type { PluginMetadata } from '@q5m/q5m';
 
 export class QuantumAlgorithmLibraryPlugin extends BasePlugin {
   readonly metadata: PluginMetadata = {
@@ -1133,9 +1133,9 @@ export class QuantumAlgorithmLibraryPlugin extends BasePlugin {
 ### Using the State Analyzer Plugin
 
 ```typescript
-import { PluginManager } from 'q5m/plugins';
+import { PluginManager } from '@q5m/q5m/plugins';
 import { QuantumStateAnalyzerPlugin } from './quantum-state-analyzer';
-import { Circuit, QubitState } from 'q5m/core';
+import { Circuit, QubitState } from '@q5m/q5m/core';
 
 async function analyzeQuantumState() {
   // Set up plugin manager
@@ -1180,9 +1180,9 @@ analyzeQuantumState().catch(console.error);
 ### Using the Circuit Optimizer Plugin
 
 ```typescript
-import { PluginManager } from 'q5m/plugins';
+import { PluginManager } from '@q5m/q5m/plugins';
 import { CircuitOptimizerPlugin } from './circuit-optimizer';
-import { Circuit } from 'q5m/core';
+import { Circuit } from '@q5m/q5m/core';
 
 async function optimizeCircuit() {
   const manager = new PluginManager();
@@ -1224,9 +1224,9 @@ optimizeCircuit().catch(console.error);
 ### Using the Algorithm Library Plugin
 
 ```typescript
-import { PluginManager } from 'q5m/plugins';
+import { PluginManager } from '@q5m/q5m/plugins';
 import { QuantumAlgorithmLibraryPlugin } from './algorithm-library';
-import { Circuit } from 'q5m/core';
+import { Circuit } from '@q5m/q5m/core';
 
 async function runVQE() {
   const manager = new PluginManager();

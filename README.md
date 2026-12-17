@@ -23,7 +23,7 @@ A complete type-safe TypeScript library for quantum computing simulations with c
 ## Installation
 
 ```bash
-npm install q5m
+npm install @q5m/q5m
 ```
 
 ## Quick Start

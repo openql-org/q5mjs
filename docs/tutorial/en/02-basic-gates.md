@@ -12,7 +12,7 @@ The Pauli gates are fundamental single-qubit operations named after physicist Wo
 The X gate flips a qubit from |0⟩ to |1⟩ and vice versa, similar to a classical NOT gate:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 // Start with |0⟩ and apply X gate
 const circuit1 = new Circuit(1);
@@ -140,7 +140,7 @@ console.log(state.probabilities());
 Let's see how different gates affect the same initial superposition:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 function demonstrateGate(gateName: string, gateOperation: (circuit: Circuit) => void) {
   const circuit = new Circuit(1);
@@ -199,7 +199,7 @@ circuit3.x(0).z(0); // Different from z(0).x(0)
 You can create custom gates using unitary matrices:
 
 ```typescript
-import { Circuit, complex, createUnitary } from 'q5m';
+import { Circuit, complex, createUnitary } from '@q5m/q5m';
 
 // Create a custom rotation gate matrix
 const customMatrix = createUnitary([
