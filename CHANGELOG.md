@@ -8,6 +8,8 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-29
+
 ### Changed
 
 - `Circuit.execute()` and `Circuit.run()` apply gates in place on typed arrays.
@@ -36,6 +38,7 @@ Published to npm. The changes were not recorded.
 
 First version. It is no longer available on npm.
 
-[Unreleased]: https://github.com/openql-org/q5mjs/compare/v0.1.1...develop/0.1.x
+[Unreleased]: https://github.com/openql-org/q5mjs/compare/v0.1.2...develop/0.1.x
+[0.1.2]: https://github.com/openql-org/q5mjs/releases/tag/v0.1.2
 [0.1.1]: https://github.com/openql-org/q5mjs/releases/tag/v0.1.1
 [0.1.0]: https://github.com/openql-org/q5mjs/commit/b77708f
