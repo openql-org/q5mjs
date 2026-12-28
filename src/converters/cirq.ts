@@ -12,6 +12,7 @@
  */
 
 import type { Circuit } from '../core/Circuit';
+import { formatAngle, gateAngle } from './angle';
 
 /**
  * Defines the options for exporting a circuit to Cirq Python code.
@@ -136,7 +137,7 @@ function exportToCirq(circuit: Circuit, options: CirqExportOptions = {}): string
 
   const instructions = circuit.instructionsList();
   for (const instr of instructions) {
-    const cirqGate = gateToCirq(instr.gate.name, instr.targets);
+    const cirqGate = gateToCirq(instr.gate.name, instr.targets, gateAngle(instr.gate));
     if (cirqGate) {
       cirqCode += `${circuitVariableName}.append(${cirqGate})\n`;
     }
@@ -203,7 +204,9 @@ function exportToCirq(circuit: Circuit, options: CirqExportOptions = {}): string
  * @internal
  *
  */
-function gateToCirq(gateName: string, targets: number[]): string | null {
+function gateToCirq(gateName: string, targets: number[], angle?: number): string | null {
+  // Exact angle of the gate, or the rounded one shown in its name
+  const angleText = angle !== undefined ? formatAngle(angle) : gateName.match(/\(([^)]+)\)/)?.[1];
   const gate = gateName.toLowerCase();
 
   // Extract the base gate name for parametrized gates (e.g., "rx(1.571)" -> "rx")
@@ -251,18 +254,17 @@ function gateToCirq(gateName: string, targets: number[]): string | null {
   // Check for parameterized gates first
   if (parametrizedGates[baseGate]) {
     const cirqGate = parametrizedGates[baseGate];
-    const paramMatch = gateName.match(/\(([^)]+)\)/);
     /* istanbul ignore if */
-    if (!paramMatch) return null;
+    if (!angleText) return null;
     const targetArgs = targets.map((q) => `qubits[${q}]`).join(', ');
 
     // Handle parameterized gates
     if (cirqGate.includes('ZPowGate')) {
       // Phase gates take exponent, not angle
-      return `${cirqGate}(exponent=${paramMatch[1]}/np.pi)(${targetArgs})`;
+      return `${cirqGate}(exponent=${angleText}/np.pi)(${targetArgs})`;
     } else {
       // Rotation gates take angle directly
-      return `${cirqGate}(${paramMatch[1]})(${targetArgs})`;
+      return `${cirqGate}(${angleText})(${targetArgs})`;
     }
   }
 
@@ -276,10 +278,9 @@ function gateToCirq(gateName: string, targets: number[]): string | null {
     const cirqGate = twoQubitGates[baseGate];
     // Handle controlled phase gate specially (always has parameters)
     if (cirqGate === 'cirq.CZPowGate') {
-      const paramMatch = gateName.match(/\(([^)]+)\)/);
       /* istanbul ignore if */
-      if (!paramMatch) return null;
-      return `${cirqGate}(exponent=${paramMatch[1]}/np.pi)(qubits[${targets[0]}], qubits[${targets[1]}])`;
+      if (!angleText) return null;
+      return `${cirqGate}(exponent=${angleText}/np.pi)(qubits[${targets[0]}], qubits[${targets[1]}])`;
     }
     return `${cirqGate}(qubits[${targets[0]}], qubits[${targets[1]}])`;
   }

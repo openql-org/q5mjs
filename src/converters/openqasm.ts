@@ -14,6 +14,7 @@
 
 import type { Circuit } from '../core/Circuit';
 import { hasCReg } from '../core/Circuit';
+import { formatAngle, gateAngle } from './angle';
 
 /**
  * Defines the options for exporting a circuit to OpenQASM format.
@@ -100,7 +101,7 @@ function exportToOpenQASM(circuit: Circuit, options: OpenQASMExportOptions = {})
       continue;
     }
 
-    const qasmGate = gateToOpenQASM(instr.gate.name, instr.targets);
+    const qasmGate = gateToOpenQASM(instr.gate.name, instr.targets, gateAngle(instr.gate));
     qasmCode += `${qasmGate};\n`;
   }
 
@@ -153,7 +154,9 @@ function getDefaultParameterizedGate(qasmGateName: string, qubitArgs: string): s
   return null;
 }
 
-function gateToOpenQASM(gateName: string, qubits: number[]): string | null {
+function gateToOpenQASM(gateName: string, qubits: number[], angle?: number): string | null {
+  // Exact angle of the gate, or the rounded one shown in its name
+  const angleText = angle !== undefined ? formatAngle(angle) : gateName.match(/\(([^)]+)\)/)?.[1];
   const gate = gateName.toLowerCase();
 
   // Map to QASM gate names
@@ -204,9 +207,8 @@ function gateToOpenQASM(gateName: string, qubits: number[]): string | null {
     gate.includes('phase') ||
     ['rx', 'ry', 'rz', 'p', 'cp'].includes(qasmGateName)
   ) {
-    const paramMatch = gateName.match(/\(([^)]+)\)/);
-    if (paramMatch && paramMatch[1]) {
-      return `${qasmGateName}(${paramMatch[1]}) ${qubitArgs}`;
+    if (angleText) {
+      return `${qasmGateName}(${angleText}) ${qubitArgs}`;
     }
     // Default angle if not specified - now uses extracted function for testability
     return getDefaultParameterizedGate(qasmGateName, qubitArgs);
@@ -258,7 +260,7 @@ function exportToOpenQASM3(
   // Add gates
   const instructions = circuit.instructionsList();
   for (const instr of instructions) {
-    const qasmGate = gateToOpenQASM3(instr.gate.name, instr.targets);
+    const qasmGate = gateToOpenQASM3(instr.gate.name, instr.targets, gateAngle(instr.gate));
     if (qasmGate) {
       qasmCode += `${qasmGate};\n`;
     }
@@ -284,7 +286,9 @@ function exportToOpenQASM3(
  * @returns A string for the OpenQASM 3.0 instruction, or null if not supported.
  * @internal
  */
-function gateToOpenQASM3(gateName: string, qubits: number[]): string | null {
+function gateToOpenQASM3(gateName: string, qubits: number[], angle?: number): string | null {
+  // Exact angle of the gate, or the rounded one shown in its name
+  const angleText = angle !== undefined ? formatAngle(angle) : gateName.match(/\(([^)]+)\)/)?.[1];
   // Similar to OpenQASM 2.0 but with slight syntax differences
   const gate = gateName.toLowerCase();
 
@@ -335,9 +339,8 @@ function gateToOpenQASM3(gateName: string, qubits: number[]): string | null {
     gate.includes('phase') ||
     ['rx', 'ry', 'rz', 'p', 'cp'].includes(qasmGateName)
   ) {
-    const paramMatch = gateName.match(/\(([^)]+)\)/);
-    if (paramMatch && paramMatch[1]) {
-      return `${qasmGateName}(${paramMatch[1]}) ${qubitArgs}`;
+    if (angleText) {
+      return `${qasmGateName}(${angleText}) ${qubitArgs}`;
     }
     // Default angle for parameterized gates
     return `${qasmGateName}(pi/2) ${qubitArgs}`;

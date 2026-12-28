@@ -968,7 +968,8 @@ abstract class BaseCircuit implements Q5mExecutable {
       const cleanName = this.extractCleanGateName(gateName);
       const paramMatch = gateName.match(/\((.*)\)$/);
       if (paramMatch && paramMatch[1]) {
-        const paramValue = parseFloat(paramMatch[1]);
+        // The name shows the angle rounded: use the exact angle when the gate has one
+        const paramValue = typeof gate.angle === 'number' ? gate.angle : parseFloat(paramMatch[1]);
         if (!isNaN(paramValue)) {
           // Map parameter names based on gate type
           switch (cleanName.toLowerCase()) {

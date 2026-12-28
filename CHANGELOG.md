@@ -27,6 +27,14 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   Remove any workaround, such as reversing the circuit.
 - `complex()` returns exactly the values it is given. It could return an earlier
   value that agreed to 15 significant digits, for example `0.3` for `0.1 + 0.2`.
+- `exportToOpenQASM()`, `exportToQiskit()`, `exportToCirq()` and
+  `Circuit.toJSON()` write the angles of `RX`, `RY`, `RZ`, `P` and `CP` gates
+  as given. They wrote them rounded to three decimal places, for example
+  `rz(0.975)` for 0.9746318461970762, because they took the angle from the gate
+  name. The gates have an `angle` property with the exact value; their names
+  are unchanged.
+- `Circuit.fromJSON()` restores a `P` gate written by `toJSON()`. It returned an
+  `S` gate, because it did not read the `phi` parameter that `toJSON()` writes.
 - The README and the documentation use the published package name, `@q5m/q5m`,
   instead of `q5m`.
 
