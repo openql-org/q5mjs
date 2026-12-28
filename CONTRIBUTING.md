@@ -1,253 +1,93 @@
 # Contributing to q5m.js
 
-Thank you for your interest in contributing to q5m.js! This document provides guidelines and information for contributors.
+q5m.js is a quantum computing library for TypeScript and JavaScript, published
+on npm as `@q5m/q5m`. These rules hold for every change, whether it is written
+by a person or an agent.
 
-## Table of Contents
+Everyone taking part in the project follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [Development Setup](#development-setup)
-- [Coding Standards](#coding-standards)
-- [Testing Guidelines](#testing-guidelines)
-- [Branches and Merging](#branches-and-merging)
-- [Commit Guidelines](#commit-guidelines)
-- [Pull Request Process](#pull-request-process)
-- [Issue Reporting](#issue-reporting)
-- [Documentation](#documentation)
-- [Release Process](#release-process)
+## Setup
 
-## Code of Conduct
+q5m.js needs Node.js 18 or later and npm. Fork the repository on GitHub, clone
+your fork and install the dependencies from the lockfile:
 
-This project adheres to a code of conduct that we expect all contributors to follow:
-
-- **Be respectful**: Treat everyone with respect and kindness
-- **Be collaborative**: Work together towards common goals
-- **Be inclusive**: Welcome contributors from all backgrounds
-- **Be constructive**: Provide helpful feedback and suggestions
-- **Be patient**: Understand that everyone is learning and growing
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js 18+**: Required runtime environment
-- **npm 8+**: Package manager
-- **Git**: Version control system
-- **TypeScript knowledge**: Familiarity with TypeScript is recommended
-
-### Fork and Clone
-
-1. Fork the repository on GitHub
-2. Clone your fork locally:
-   ```bash
-   git clone https://github.com/your-username/q5mjs.git
-   cd q5mjs
-   ```
-
-## Development Setup
-
-### Initial Setup
-
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-2. **Set up Git hooks**:
-   ```bash
-   npm run prepare
-   ```
-
-3. **Run tests to verify setup**:
-   ```bash
-   npm test
-   ```
-
-### Available Scripts
-
-- `npm run dev` - Start development server with hot module replacement
-- `npm run build` - Build production bundle
-- `npm run build:types` - Generate TypeScript declaration files
-- `npm test` - Run unit tests
-- `npm run test:watch` - Run tests in watch mode
-- `npm run test:coverage` - Run tests with coverage report
-- `npm run lint` - Run ESLint
-- `npm run lint:fix` - Fix ESLint issues automatically
-- `npm run typecheck` - Run TypeScript type checking
-- `npm run format` - Format code with Prettier
-- `npm run docs` - Generate API documentation
-
-## Coding Standards
-
-### TypeScript Style Guide
-
-#### Type Safety (CRITICAL)
-
-**NEVER use `any` type** in production code:
-
-```typescript
-// ❌ BAD - using any
-function processData(data: any): any {
-  return data.someProperty;
-}
-
-// ✅ GOOD - specific types
-function processQuantumState(state: QuantumState): MeasurementResult {
-  return measureState(state);
-}
+```sh
+git clone https://github.com/<your-account>/q5mjs.git
+cd q5mjs
+npm ci
 ```
 
-#### Type Guidelines
+`npm ci` installs the versions in `package-lock.json`, which CI uses too; the
+formatting check in particular depends on the Prettier version. A dependency
+change updates `package-lock.json` in the same pull request.
 
-1. **Prefer explicit types** over inference when it improves clarity
-2. **Use `unknown` type** only as a last resort for truly unknown data
-3. **Avoid underscore-prefixed parameters** - implement meaningful functionality
-4. **Use type assertions carefully** - only when you're certain about the type
+## Checks every change must pass
 
-```typescript
-// ❌ BAD - unused underscore parameter
-function renderGate(_gate: QuantumGate): string {
-  return "placeholder";
-}
-
-// ✅ GOOD - meaningful implementation
-function renderGate(gate: QuantumGate, options: RenderOptions): string {
-  return `${gate.name} gate with ${options.style} styling`;
-}
+```sh
+node scripts/authors.mjs                # every commit author is in .mailmap
+npm run format:check                    # Prettier, no differences
+npm run typecheck                       # tsc --noEmit, no errors
+npm run lint                            # ESLint, no errors
+npm test                                # unit tests
+npm run test:integration                # integration tests
+npm run build && npm run test:package   # the built package loads with import and require()
 ```
 
-#### Import/Export Guidelines
+`npm run format` and `npm run lint:fix` fix most formatting and lint problems.
+The end-to-end tests (`npm run test:e2e:headless`) run Cypress, which needs
+Node.js 22 or later.
 
-```typescript
-// ✅ Use type-only imports when possible
-import type { QuantumGate } from './Gate';
-import { HadamardGate } from './SingleQubitGates';
+`.github/workflows/ci.yml` runs these checks on pushes to `main`, `develop/**`
+and `feature/**` and on pull requests to `main` and `develop/**`: the tests on
+Ubuntu with Node.js 18 and 20 and on Windows and macOS with Node.js 20, the
+end-to-end tests, the bundle sizes, coverage and `npm audit`.
 
-// ✅ Prefer named exports over default exports
-export { Circuit, QuantumState } from './core';
-```
+## Tests
 
-#### Code Formatting
+- Tests mirror the source tree: the tests of `src/<path>/<name>.ts` are in
+  `tests/unit/<path>/<name>.test.ts`. A new test goes into the file of the
+  source it exercises.
+- Tests that exercise several modules together are in `tests/integration/`,
+  and performance tests in `tests/benchmark/`.
+- Expected values are computed independently of q5m.js: by hand, from the
+  definition of the gate or algorithm, or with another simulator such as
+  Qiskit. They are never copied from what q5m.js currently returns. A fixed bug
+  keeps a test that fails without the fix.
+- Floating-point results are compared with `toBeCloseTo()` or an explicit
+  tolerance.
+- Tests are self-contained: expected values are written in the test or in a
+  file in the repository. No file in the repository refers to local paths such
+  as a home directory or a temporary directory, which can contain personal
+  information.
 
-- **Indentation**: 2 spaces (enforced by Prettier)
-- **Line length**: 100 characters maximum
-- **Semicolons**: Always use semicolons
-- **Quotes**: Single quotes for strings, double quotes in JSX/templates
-- **Template literals**: Use template literals instead of string concatenation
+## Code
 
-```typescript
-// ❌ BAD - string concatenation
-const message = 'Gate ' + gate.name + ' applied to qubit ' + qubitIndex;
+- Source files are in `src/`: `core/` (circuits, states, gates), `algorithms/`,
+  `converters/` (OpenQASM, Qiskit, Cirq), `math/`, `visualization/` and
+  `notebook/`. The entry points are `src/index.ts`, `src/core-entry.ts`,
+  `src/full-entry.ts` and `src/packages-entry.ts`.
+- `any` is not used. Prefer specific types; use `unknown` only for values that
+  are truly unknown, and narrow them before use.
+- Use type-only imports (`import type`) for types, and named exports rather
+  than default exports.
+- Every export and public class member has a TSDoc comment, with an `@example`
+  where it helps. The API reference is generated from them with TypeDoc
+  (`npm run docs`).
+- Every source and test file starts with the SPDX header:
 
-// ✅ GOOD - template literals
-const message = `Gate ${gate.name} applied to qubit ${qubitIndex}`;
-```
+  ```ts
+  // SPDX-License-Identifier: MIT
+  // SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
+  ```
 
-### File Organization
+- Code, comments and documentation are written in English. Comments state facts
+  about the code; earlier behaviour and the reasons for a change belong in
+  commit messages and pull requests.
+- Numbers that change with the code (test counts, coverage, bundle sizes) are
+  not written into README.md or other hand-written documents.
 
-```
-src/
-├── core/           # Core quantum computing classes
-├── algorithms/     # Quantum algorithms
-├── visualization/  # Visualization utilities
-├── math/          # Mathematical utilities
-├── converters/    # Format conversion utilities
-└── index.ts       # Main entry point
-```
-
-### License Headers
-
-**ALL source files** must include SPDX license headers:
-
-```typescript
-// SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
-
-// Your code here...
-```
-
-## Testing Guidelines
-
-### Test Structure
-
-```
-tests/
-├── unit/           # Unit tests
-│   ├── core/       # Core module tests
-│   ├── algorithms/ # Algorithm tests
-│   └── math/       # Math utility tests
-├── integration/    # Integration tests
-├── e2e/           # End-to-end tests
-└── benchmark/     # Performance tests
-```
-
-### Writing Tests
-
-#### Unit Tests
-
-```typescript
-// SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
-
-import { Circuit } from '../../../src/core/Circuit';
-
-describe('Circuit', () => {
-  describe('Basic Operations', () => {
-    it('should create circuit with specified number of qubits', () => {
-      const circuit = new Circuit(3);
-      expect(circuit.getNumQubits()).toBe(3);
-    });
-
-    it('should apply Hadamard gate correctly', () => {
-      const circuit = new Circuit(1);
-      circuit.h(0);
-      circuit.execute();
-      
-      const probabilities = circuit.getProbabilities();
-      expect(probabilities[0]).toBeCloseTo(0.5, 10);
-      expect(probabilities[1]).toBeCloseTo(0.5, 10);
-    });
-  });
-});
-```
-
-#### Test Requirements
-
-1. **Coverage**: Maintain >90% test coverage
-2. **Descriptive names**: Use clear, descriptive test names
-3. **Arrange-Act-Assert**: Follow the AAA pattern
-4. **Edge cases**: Test boundary conditions and error cases
-5. **Floating-point precision**: Use `toBeCloseTo()` for quantum probabilities
-
-```typescript
-// ✅ GOOD - testing edge cases
-it('should throw error for invalid qubit index', () => {
-  const circuit = new Circuit(2);
-  expect(() => circuit.h(-1)).toThrow('Qubit index -1 out of range');
-  expect(() => circuit.h(2)).toThrow('Qubit index 2 out of range');
-});
-```
-
-### Performance Tests
-
-Include performance benchmarks for critical operations:
-
-```typescript
-describe('Performance', () => {
-  it('should handle 10-qubit circuits efficiently', () => {
-    const startTime = performance.now();
-    const circuit = new Circuit(10);
-    
-    // Apply gates...
-    circuit.execute();
-    
-    const endTime = performance.now();
-    expect(endTime - startTime).toBeLessThan(1000); // Should complete in <1s
-  });
-});
-```
-
-## Branches and Merging
+## Branches and commits
 
 | Branch | Purpose | Merged into |
 | --- | --- | --- |
@@ -257,266 +97,150 @@ describe('Performance', () => {
 
 - Work happens on `feature/<m.n.p>/<alpha|beta>` and is merged into
   `develop/<m.n>.x`, then into `main`. Nothing is committed directly to
-  `develop/*` or `main`.
+  `develop/*` or `main`; a ruleset requires a pull request for both.
+- A pull request goes to `develop/<m.n>.x`, not `main`. Before opening it,
+  merge the current `develop/<m.n>.x` into the feature branch
+  (`git fetch origin && git merge origin/develop/0.1.x`).
 - A feature branch is **squash-merged** into `develop/<m.n>.x`: its commits
   become one commit whose message summarizes the whole change (for several
   separate changes, the message of each under its own heading).
 - `develop/<m.n>.x` is merged into `main` through a pull request with a
   **merge commit** (not squashed or rebased), so that `main` keeps the history
   of `develop/<m.n>.x` and the next pull request shows only the new changes.
-- Releases are tagged `v<version>` on that merge commit.
+  Releases are tagged on that merge commit.
+- Commit messages are in English, follow
+  [Conventional Commits](https://www.conventionalcommits.org/)
+  (`<type>(<scope>): <subject>`, such as `fix(converters): ...`), and state
+  what changed and why. The types are `feat`, `fix`, `perf`, `refactor`,
+  `test`, `docs`, `style`, `build`, `ci` and `chore`.
+- Every commit author has an entry `Name <email>` in `.mailmap`, with the name
+  and address to be listed in `AUTHORS`. A first contribution adds its
+  author's line, as the header of `.mailmap` describes; commits under another
+  name or address are mapped to that entry there. `node scripts/authors.mjs`
+  checks this (and sorts the entries), and so does CI. Do not edit `AUTHORS`:
+  it is regenerated at a release.
 
-## Commit Guidelines
+## Changelog
 
-### Commit Message Format
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
+- A change that users can notice (a new or changed export, a fixed result, a
+  removal or deprecation, a change in the package or its requirements) adds an
+  entry under `## [Unreleased]` in the same pull request, in the section that
+  fits: Added, Changed, Deprecated, Removed, Fixed or Security.
+- Each entry says what changed for users, in English. Internal changes (tests,
+  tools, CI, refactoring) are not listed.
+- A release renames `## [Unreleased]` to `## [<version>] - <YYYY-MM-DD>`, with
+  the date it is published, adds an empty `## [Unreleased]` above it, updates
+  the version links at the end of the file, sets the version in `package.json`
+  and `package-lock.json` (`npm version <version> --no-git-tag-version`), and
+  regenerates `AUTHORS` (`node scripts/authors.mjs --update-authors`). These
+  changes reach `main` in the release pull request; the merge commit on `main`
+  is tagged `v<version>` and published.
 
-```
-<type>(<scope>): <subject>
+## Publishing
 
-<body>
+The package is published by a maintainer from their own machine, from the
+release tag:
 
-<footer>
-```
-
-#### Types
-
-- **feat**: New feature
-- **fix**: Bug fix
-- **docs**: Documentation only changes
-- **style**: Code style changes (formatting, semicolons, etc.)
-- **refactor**: Code changes that neither fix bugs nor add features
-- **test**: Adding or updating tests
-- **chore**: Maintenance tasks
-- **perf**: Performance improvements
-
-#### Scopes
-
-- **core**: Core quantum computing functionality
-- **algorithms**: Quantum algorithms
-- **visualization**: Visualization components
-- **math**: Mathematical utilities
-- **tests**: Test-related changes
-- **docs**: Documentation changes
-- **build**: Build system changes
-
-#### Examples
-
-```bash
-feat(core): add quantum Fourier transform implementation
-
-- Implement QFT circuit generation
-- Add inverse QFT functionality
-- Include comprehensive unit tests
-
-Closes #42
-
-fix(algorithms): correct Grover iteration count calculation
-
-The optimal iteration count was off by one for certain cases.
-
-Breaking change: Updated GroverOptions interface
-
-BREAKING CHANGE: GroverOptions.iterations now defaults to undefined
+```sh
+git switch --detach v<version>
+npm ci
+node scripts/authors.mjs --check-authors   # AUTHORS is up to date
+npm run build && npm run test:package      # check the built package
+npm pack --dry-run                         # the files that will be published
+npm publish                                # builds again (prepack), public access
 ```
 
-### Commit Requirements
+The tag is an annotated tag on the merge commit of the release pull request
+(`git tag -a v<version> -m "Release <version>"`). The Release workflow
+(`.github/workflows/release.yml`) runs on `v*` tags and also tries to publish
+to npm, so it is disabled while the tag is pushed and enabled again afterwards
+(`gh workflow disable Release`, `git push origin v<version>`,
+`gh workflow enable Release`).
 
-1. **Language**: All commit messages must be in English
-2. **Imperative mood**: Use present tense ("add" not "added")
-3. **Line length**: First line ≤50 characters, body lines ≤72 characters
-4. **Reference issues**: Include issue numbers when applicable
+npm keeps every published version; a version number cannot be published twice.
 
-## Pull Request Process
+### Release candidates
 
-### Before Submitting
+A release can be preceded by release candidates for users to try. A release
+candidate is published under the npm dist-tag `next`, so `npm install @q5m/q5m`
+keeps installing the release under `latest`, and users opt in with
+`@q5m/q5m@next` or the exact version.
 
-1. **Update your branch** with the `develop/<m.n>.x` branch it will be merged into:
-   ```bash
-   git fetch origin
-   git merge origin/develop/0.1.x
-   ```
-   Open the pull request against that branch, not `main` (see
-   [Branches and Merging](#branches-and-merging)).
+- Its version is the coming release with `-rc.<n>`: `0.1.3-rc.1`,
+  `0.1.3-rc.2`, ...
+- `CHANGELOG.md` keeps its entries under `## [Unreleased]`: a release candidate
+  has no section of its own, and the release that follows lists the changes
+  since the last release.
+- The version change reaches `develop/<m.n>.x` like any change, and the release
+  candidate is tagged `v<version>` (`v0.1.3-rc.1`) on that commit of
+  `develop/<m.n>.x`, with the Release workflow disabled as above.
+- It is published with the dist-tag (npm refuses a pre-release without one):
+  `npm publish --tag next`.
+- A fix found in a release candidate goes into `develop/<m.n>.x` and the next
+  candidate. The release then sets the version without `-rc` and is published
+  under `latest` as above.
 
-2. **Run all checks**:
-   ```bash
-   npm run lint      # Must pass with 0 errors, 0 warnings
-   npm run typecheck # Must pass TypeScript compilation
-   npm test          # All tests must pass
-   npm run build     # Build must succeed
-   ```
+## Issues
 
-3. **Update documentation** if you've changed APIs
+Report bugs and request features in the
+[issue tracker](https://github.com/openql-org/q5mjs/issues). A bug report gives
+the q5m.js version, the Node.js version or browser, a short program that shows
+the problem, and the expected and actual results. Report security problems
+privately to the maintainers rather than in a public issue.
 
-### PR Requirements
+## AI-assisted contributions
 
-1. **Clear description**: Explain what changes you made and why
-2. **Test coverage**: Include tests for new functionality
-3. **Documentation**: Update relevant documentation
-4. **Breaking changes**: Clearly mark breaking changes
-5. **Small focused changes**: Keep PRs focused on single concerns
+These rules apply when a meaningful part of a change, its pull request
+description or its review comments was produced by a tool rather than written by
+the person submitting it. "Tool" includes generative AI, such as large language
+models and coding agents, and generators such as code-rewriting scripts.
 
-### PR Template
+They do not apply to trivial or mechanical help: spelling and grammar fixes,
+identifier completion and boilerplate, purely mechanical renaming, and
+formatting. If in doubt, assume they apply.
 
-```markdown
-## Summary
-Brief description of changes made.
+- **Responsibility.** A person submits every change and is responsible for all
+  of it. The submitter is responsible for reviewing what a tool produced, by
+  reading it or through tests and checks that cover it, and says in the
+  disclosure how it was reviewed. The submitter checks that it can be released
+  under the project's license (see Copyright below), and must understand the
+  change and be able to explain and defend it in review. Do not
+  submit what you cannot explain; maintainers may close such a change without a
+  detailed review.
+- **Authorship.** A tool is not an author. Commits are authored by the person
+  who submits them, and do not name a tool as author or co-author
+  (`Co-authored-by:`) or carry other trailers or footers crediting it.
+- **Disclosure (required).** Describe how the change was made in the "AI
+  disclosure" section of the pull request description, not in the commit
+  messages:
+  - which tools were used;
+  - what they were asked to do: the prompts, or for a longer session a summary
+    of them and of the help the tools gave;
+  - which parts of the change (files, functions, tests, text) they produced;
+  - how the submitter reviewed those parts (read, or covered by which tests
+    and checks);
+  - how the change was tested, and which tools were used for testing;
+  - if a tool found the problem the change fixes, say so.
 
-## Type of Change
-- [ ] Bug fix (non-breaking change that fixes an issue)
-- [ ] New feature (non-breaking change that adds functionality)
-- [ ] Breaking change (fix or feature that causes existing functionality to change)
-- [ ] Documentation update
-- [ ] Performance improvement
-- [ ] Code refactoring
+  Write "None" when the rules do not apply. A pull request without the
+  disclosure is not reviewed until it is added.
+- **Review.** Maintainers may treat a tool-assisted change like any other, ask
+  for more tests or a fuller explanation, review it with extra scrutiny or at a
+  lower priority, or decline it. The more of a change was generated, the more
+  scrutiny to expect.
+- **Correctness.** A tool is not a source of expected values. Expected values
+  are computed independently (see [Tests](#tests)), and tool-produced code
+  meets every rule in this document.
+- **Copyright.** q5m.js is released under the MIT License. You must own the
+  copyright of what you submit, or it must come under a license compatible with
+  it, with its notice included. Checking that tool-produced code does not copy
+  code under other terms is your responsibility; a change whose origin is in
+  doubt is not merged.
+- **Communication.** Write issues, pull request descriptions and review comments
+  yourself. A tool may translate or fix the grammar of what you wrote; say so in
+  the disclosure when it translated.
 
-## Testing
-- [ ] Unit tests added/updated
-- [ ] Integration tests added/updated
-- [ ] All tests pass locally
-- [ ] Performance impact assessed
-
-## Checklist
-- [ ] Code follows project style guidelines
-- [ ] Self-review completed
-- [ ] Code is commented appropriately
-- [ ] Documentation updated
-- [ ] No new TypeScript errors or warnings
-- [ ] ESLint passes with 0 errors/warnings
-
-## Breaking Changes
-List any breaking changes and migration steps.
-
-## Additional Notes
-Any additional information for reviewers.
-```
-
-### Review Process
-
-1. **Automated checks**: CI must pass
-2. **Code review**: At least one maintainer approval required
-3. **Testing**: Verify functionality works as expected
-4. **Documentation**: Ensure docs are updated appropriately
-
-## Issue Reporting
-
-### Bug Reports
-
-Use the bug report template:
-
-```markdown
-**Bug Description**
-A clear description of the bug.
-
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Create circuit with '...'
-2. Apply gate '...'
-3. Execute and measure
-4. See error
-
-**Expected Behavior**
-What you expected to happen.
-
-**Actual Behavior**
-What actually happened.
-
-**Environment**
-- OS: [e.g., macOS 14.0]
-- Node.js version: [e.g., 18.17.0]
-- q5m.js version: [e.g., 0.1.0]
-
-**Additional Context**
-Any other relevant information.
-```
-
-### Feature Requests
-
-```markdown
-**Feature Description**
-Clear description of the desired feature.
-
-**Use Case**
-Why is this feature needed? What problem does it solve?
-
-**Proposed Solution**
-If you have ideas for implementation.
-
-**Alternatives Considered**
-Other solutions you've considered.
-
-**Additional Context**
-Any other relevant information.
-```
-
-## Documentation
-
-### Code Documentation
-
-1. **JSDoc comments** for all public APIs:
-
-```typescript
-/**
- * Creates a quantum circuit with the specified number of qubits.
- * 
- * @param numQubits - The number of qubits in the circuit (must be positive)
- * @throws {Error} If numQubits is not positive
- * 
- * @example
- * ```typescript
- * const circuit = new Circuit(3);
- * circuit.h(0).cnot(0, 1).measure();
- * ```
- */
-constructor(numQubits: number) {
-  // Implementation...
-}
-```
-
-2. **README updates** for new features
-3. **Type definitions** must be complete and accurate
-4. **Examples** for complex functionality
-
-### API Documentation
-
-- Automatically generated using TypeDoc
-- Include usage examples
-- Document breaking changes
-- Provide migration guides
-
-## Release Process
-
-### Versioning
-
-We use [Semantic Versioning](https://semver.org/):
-
-- **MAJOR**: Breaking changes
-- **MINOR**: New features (backward compatible)
-- **PATCH**: Bug fixes (backward compatible)
-
-### Release Checklist
-
-1. Update CHANGELOG.md
-2. Run full test suite
-3. Update version in package.json
-4. Merge `develop/<m.n>.x` into `main` through a pull request with a merge commit
-5. Create the git tag `v<version>` on that merge commit
-6. Generate release notes
-7. Publish to npm
-
-## Getting Help
-
-- **Issues**: For bug reports and feature requests
-- **Discussions**: For questions and general discussion
-- **Email**: For security issues or private matters
-
-## Recognition
-
-Contributors will be recognized in:
-- CHANGELOG.md for significant contributions
-- README.md contributors section
-- Git commit history
-
-Thank you for contributing to q5m.js! 🚀
+The maintainers develop q5m.js with AI coding agents as well, and the same rules
+apply to their changes.
