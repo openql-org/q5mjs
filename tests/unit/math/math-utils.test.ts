@@ -283,8 +283,10 @@ describe('Math Utilities', () => {
       const vector = [complex(3, 0), complex(4, 0)];
       const normalized = normalize(vector);
       
-      expect(normalized[0]).toEqual(complex(0.6, 0));
-      expect(normalized[1]).toEqual(complex(0.8, 0));
+      expect(normalized[0]!.re).toBeCloseTo(0.6, 14);
+      expect(normalized[0]!.im).toBe(0);
+      expect(normalized[1]!.re).toBeCloseTo(0.8, 14);
+      expect(normalized[1]!.im).toBe(0);
     });
 
     it('should compute inner products', () => {

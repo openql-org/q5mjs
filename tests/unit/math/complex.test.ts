@@ -326,6 +326,14 @@ describe('Complex', () => {
       expect(c.re).toBeCloseTo(0.3, 10);
     });
 
+    it('should keep values that differ only beyond 15 significant digits', () => {
+      const sum = 0.1 + 0.2;
+      complex(0.3, 0.3);
+
+      expect(complex(sum, sum).re).toBe(sum);
+      expect(complex(sum, sum).im).toBe(sum);
+    });
+
     it('should handle cache size limit', () => {
       const numbers = [];
       for (let i = 0; i < 5010; i++) {
