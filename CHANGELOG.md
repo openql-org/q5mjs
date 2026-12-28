@@ -33,6 +33,6 @@ Published to npm. The changes were not recorded.
 
 First version. It is no longer available on npm.
 
-[Unreleased]: https://github.com/openql-org/q5mjs/compare/v0.1.1...develop/v0.1.0
+[Unreleased]: https://github.com/openql-org/q5mjs/compare/v0.1.1...develop/0.1.x
 [0.1.1]: https://github.com/openql-org/q5mjs/releases/tag/v0.1.1
 [0.1.0]: https://github.com/openql-org/q5mjs/commit/b77708f
