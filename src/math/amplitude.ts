@@ -103,7 +103,7 @@ function normalizeAmplitudes(
   tolerance: number = 1e-12,
   tolerant?: number,
 ): Amplitude[] {
-  return normalize(values, tolerance, tolerant) as Amplitude[];
+  return normalize(values, tolerance, tolerant);
 }
 
 /**
