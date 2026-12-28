@@ -5,10 +5,10 @@ import { QubitState, isQubitState } from './QubitState';
 import type { Q5mState } from './Q5mState';
 import type { CircuitInstruction } from './BaseCircuit';
 import type { ExecutionResult, MeasurementResult } from './Results';
-import { ZERO, complex, type Complex } from '../math/complex';
-import type { Amplitude, Unitary } from '../math/math-utils';
-import { normalizeAmplitudes, matXmat } from '../math/math-utils';
-import type { StateVector } from './Q5mMaterial';
+import { complex, type Complex } from '../math/complex';
+import type { Unitary } from '../math/math-utils';
+import { matXmat } from '../math/math-utils';
+import { DenseKernel } from './DenseKernel';
 import type { QubitIndex } from './QubitState';
 import { isValidQubitIndex } from './QubitState';
 import type { Q5mGate } from './Q5mGate';
@@ -87,7 +87,23 @@ class CircuitExecutor {
       let currentState = initialState || new QubitState(actualNumQubits);
       this.validateInitialState(currentState, actualNumQubits);
 
+      // Consecutive one- and two-qubit gates share one working buffer
+      let kernel: DenseKernel | undefined;
+      const flush = (): void => {
+        if (kernel) {
+          currentState = new QubitState(actualNumQubits, kernel.toAmplitudes());
+          kernel = undefined;
+        }
+      };
+
       for (const instruction of instructions) {
+        if (this.isKernelInstruction(instruction)) {
+          kernel ??= this.createKernel(currentState);
+          this.applyToKernel(kernel, instruction.gate, instruction.targets, actualNumQubits);
+          continue;
+        }
+
+        flush();
         const stepResult = this.executeInstruction(currentState, instruction);
         currentState = stepResult.state;
 
@@ -96,6 +112,7 @@ class CircuitExecutor {
           measurements.push(stepResult.measurementResult);
         }
       }
+      flush();
 
       return {
         state: currentState,
@@ -182,17 +199,13 @@ class CircuitExecutor {
    * @returns New quantum state after gate application
    */
   private static applyGate(state: Q5mState, gate: Q5mGate, targets: QubitIndex[]): Q5mState {
-    if (!isQubitState(state)) {
-      throw new Error(`Expected QubitState instance, got ${state.constructor.name}`);
-    }
-    const qubitState = state;
-
-    if (targets.length === 1) {
-      return this.applySingleQubitGate(qubitState, gate, targets[0]!);
-    } else if (targets.length === 2) {
-      return this.applyTwoQubitGate(qubitState, gate, targets[0]!, targets[1]!);
+    if (targets.length === 1 || targets.length === 2) {
+      const numQubits = state.quantumCount();
+      const kernel = this.createKernel(state);
+      this.applyToKernel(kernel, gate, targets, numQubits);
+      return new QubitState(numQubits, kernel.toAmplitudes());
     } else if (targets.length === state.quantumCount()) {
-      return this.applyMultiQubitGate(qubitState, gate);
+      return this.applyMultiQubitGate(this.requireQubitState(state), gate);
     } else {
       throw new Error(
         `Unsupported gate configuration: ${gate.name} with ${targets.length} targets on ${state.quantumCount()}-qubit system`,
@@ -201,118 +214,56 @@ class CircuitExecutor {
   }
 
   /**
-   * Apply a single-qubit gate to the quantum state efficiently.
-   *
-   * This method uses optimized state vector manipulation instead of creating
-   * full 2^n × 2^n system matrices. It processes pairs of amplitudes that differ
-   * only at the target qubit position, achieving O(2^n) complexity instead of O(4^n).
-   *
-   * **Performance Benefits:**
-   * - Avoids creating large unitary matrices (saves memory)
-   * - Direct amplitude manipulation (faster execution)
-   * - Scales linearly with state size instead of quadratically
-   *
-   * @param state - Current QubitState to apply the gate to
-   * @param gate - Single-qubit gate (2×2 matrix)
-   * @param target - Target qubit index (0-based)
-   * @returns New QubitState after gate application
-   * @throws {Error} If target index is out of range or gate size is invalid
+   * Checks whether an instruction is a gate the dense kernel can apply in place.
    */
-  private static applySingleQubitGate(
-    state: QubitState,
-    gate: Q5mGate,
-    target: QubitIndex,
-  ): QubitState {
-    if (!isValidQubitIndex(target) || target >= state.quantumCount()) {
-      throw new Error(
-        `Invalid qubit index: ${target}. Must be between 0 and ${state.quantumCount() - 1}`,
-      );
-    }
-    this.validateGateSize(gate, 2, 'single-qubit');
-
-    const stateVector = state.amplitudes();
-    const newStateVector: StateVector = new Array<Complex>(stateVector.length).fill(ZERO);
-    const numQubits = state.quantumCount();
-    const targetMask = 1 << (numQubits - 1 - target);
-
-    for (let i = 0; i < stateVector.length; i++) {
-      const bit0Index = i & ~targetMask;
-      const bit1Index = i | targetMask;
-
-      if ((i & targetMask) === 0) {
-        const amp0 = stateVector[bit0Index]!;
-        const amp1 = stateVector[bit1Index]!;
-
-        const g = gate.matrix;
-        newStateVector[bit0Index] = g[0]![0]!.mul(amp0).add(g[0]![1]!.mul(amp1));
-        newStateVector[bit1Index] = g[1]![0]!.mul(amp0).add(g[1]![1]!.mul(amp1));
-      }
-    }
-
-    return this.createNewState(numQubits, normalizeAmplitudes(newStateVector));
+  private static isKernelInstruction(instruction: CircuitInstruction): boolean {
+    const count = instruction.targets.length;
+    return (count === 1 || count === 2) && !this.isMeasurementGate(instruction.gate);
   }
 
   /**
-   * Apply a two-qubit gate to the quantum state efficiently.
+   * Copies a state into a dense kernel for in-place gate application.
+   */
+  private static createKernel(state: Q5mState): DenseKernel {
+    const qubitState = this.requireQubitState(state);
+    return new DenseKernel(qubitState.quantumCount(), qubitState.amplitudes());
+  }
+
+  /**
+   * Validates a one- or two-qubit gate and applies it to the kernel in place.
    *
-   * This method processes quartets of amplitudes that correspond to the four
-   * computational basis states of the two target qubits. It avoids creating
-   * full system matrices by directly applying the 4×4 gate matrix to relevant
-   * amplitude groups.
-   *
-   * **Performance Benefits:**
-   * - Processes only relevant amplitude quartets
-   * - Avoids full 2^n × 2^n matrix creation
-   * - Maintains O(2^n) complexity for gate application
-   *
-   * @param state - Current QubitState to apply the gate to
-   * @param gate - Two-qubit gate (4×4 matrix)
-   * @param target1 - First target qubit index
-   * @param target2 - Second target qubit index
-   * @returns New QubitState after gate application
    * @throws {Error} If target indices are invalid, identical, or gate size is wrong
    */
-  private static applyTwoQubitGate(
-    state: QubitState,
+  private static applyToKernel(
+    kernel: DenseKernel,
     gate: Q5mGate,
-    target1: QubitIndex,
-    target2: QubitIndex,
-  ): QubitState {
-    this.validateTwoQubitIndices(target1, target2, state.quantumCount());
-    this.validateGateSize(gate, 4, 'two-qubit');
-
-    const stateVector = state.amplitudes();
-    const newStateVector: StateVector = new Array<Complex>(stateVector.length).fill(ZERO);
-    const numQubits = state.quantumCount();
-
-    const smaller = Math.min(target1, target2);
-    const larger = Math.max(target1, target2);
-    const smallerMask = 1 << (numQubits - 1 - smaller);
-    const largerMask = 1 << (numQubits - 1 - larger);
-
-    for (let i = 0; i < stateVector.length; i++) {
-      if ((i & smallerMask) === 0 && (i & largerMask) === 0) {
-        const idx00 = i;
-        const idx01 = i | largerMask;
-        const idx10 = i | smallerMask;
-        const idx11 = i | smallerMask | largerMask;
-
-        const indices =
-          target1 < target2 ? [idx00, idx01, idx10, idx11] : [idx00, idx10, idx01, idx11];
-
-        for (let row = 0; row < 4; row++) {
-          let sum = ZERO;
-          for (let col = 0; col < 4; col++) {
-            const matrixElement = gate.matrix[row]![col]!;
-            const stateElement = stateVector[indices[col]!]!;
-            sum = sum.add(matrixElement.mul(stateElement));
-          }
-          newStateVector[indices[row]!] = sum;
-        }
+    targets: QubitIndex[],
+    numQubits: number,
+  ): void {
+    if (targets.length === 1) {
+      const target = targets[0]!;
+      if (!isValidQubitIndex(target) || target >= numQubits) {
+        throw new Error(`Invalid qubit index: ${target}. Must be between 0 and ${numQubits - 1}`);
       }
+      this.validateGateSize(gate, 2, 'single-qubit');
+      kernel.applySingle(gate.matrix, target);
+      return;
     }
 
-    return this.createNewState(numQubits, normalizeAmplitudes(newStateVector));
+    const [target1, target2] = targets as [QubitIndex, QubitIndex];
+    this.validateTwoQubitIndices(target1, target2, numQubits);
+    this.validateGateSize(gate, 4, 'two-qubit');
+    kernel.applyDouble(gate.matrix, target1, target2);
+  }
+
+  /**
+   * Narrows a state to QubitState.
+   */
+  private static requireQubitState(state: Q5mState): QubitState {
+    if (!isQubitState(state)) {
+      throw new Error(`Expected QubitState instance, got ${state.constructor.name}`);
+    }
+    return state;
   }
 
   /**
@@ -326,13 +277,6 @@ class CircuitExecutor {
 
     const unitary = new Q5mOperator(gate.matrix, undefined, true);
     return state.apply(unitary);
-  }
-
-  /**
-   * Creates a new QubitState with the given state vector.
-   */
-  private static createNewState(numQubits: number, stateVector: Amplitude[]): QubitState {
-    return new QubitState(numQubits, stateVector);
   }
 
   /**
@@ -528,10 +472,9 @@ class CircuitExecutor {
       }
     }
 
-    // Apply each gate in reverse order (last gate first in matrix multiplication)
+    // Multiply each gate from the left, in circuit order
     // Circuit: H → CNOT becomes Matrix: CNOT × H × I
-    for (let idx = instructions.length - 1; idx >= 0; idx--) {
-      const instruction = instructions[idx]!;
+    for (const instruction of instructions) {
       const gateMatrix = this.computeGateMatrix(numQubits, instruction);
       // Multiply: result = gateMatrix × unitary
       const result = matXmat(gateMatrix, unitary);
@@ -614,16 +557,10 @@ class CircuitExecutor {
           const j2 = (j & mask2) !== 0 ? 1 : 0;
 
           if ((i & ~(mask1 | mask2)) === (j & ~(mask1 | mask2))) {
+            // target1 is the more significant qubit of the gate matrix index
             const iIndex = (i1 << 1) | i2;
             const jIndex = (j1 << 1) | j2;
-            if (target1 > target2) {
-              // Swap indices if target order is reversed
-              const iSwap = ((iIndex & 2) >> 1) | ((iIndex & 1) << 1);
-              const jSwap = ((jIndex & 2) >> 1) | ((jIndex & 1) << 1);
-              result[i]![j] = gate.matrix[iSwap]![jSwap]!;
-            } else {
-              result[i]![j] = gate.matrix[iIndex]![jIndex]!;
-            }
+            result[i]![j] = gate.matrix[iIndex]![jIndex]!;
           } else {
             result[i]![j] = complex(0, 0);
           }

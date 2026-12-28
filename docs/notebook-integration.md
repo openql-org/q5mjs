@@ -14,7 +14,7 @@ Q5M.js provides rich visualization support for Jupyter notebooks, enabling inter
 
 ```javascript
 // In a Jupyter notebook cell
-const { Circuit, QubitState, NotebookRenderer } = require('q5m');
+const { Circuit, QubitState, NotebookRenderer } = require('@q5m/q5m');
 
 // Enable notebook mode (optional - for enhanced features)
 NotebookRenderer.enableNotebookMode();

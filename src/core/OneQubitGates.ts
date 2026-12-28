@@ -105,6 +105,8 @@ class IdentityGate extends Q5mGate {
 class PhaseGate extends Q5mGate {
   readonly name: string;
   readonly matrix: Unitary;
+  /** Phase angle in radians, as given to the constructor. The name shows it rounded. */
+  readonly angle: number;
 
   /**
    * Creates a new Phase gate with the specified phase angle.
@@ -113,6 +115,7 @@ class PhaseGate extends Q5mGate {
    */
   constructor(phi: number) {
     super();
+    this.angle = phi;
     this.name = `P(${phi.toFixed(3)})`;
     this.matrix = Q5mOperator.phaseGate(phi).getMatrix();
   }
@@ -125,6 +128,8 @@ class PhaseGate extends Q5mGate {
 class RotationXGate extends Q5mGate {
   readonly name: string;
   readonly matrix: Unitary;
+  /** Rotation angle in radians, as given to the constructor. The name shows it rounded. */
+  readonly angle: number;
 
   /**
    * Creates a new X-rotation gate with the specified angle.
@@ -133,6 +138,7 @@ class RotationXGate extends Q5mGate {
    */
   constructor(theta: number) {
     super();
+    this.angle = theta;
     this.name = `RX(${theta.toFixed(3)})`;
     this.matrix = Q5mOperator.rotationX(theta).getMatrix();
   }
@@ -145,6 +151,8 @@ class RotationXGate extends Q5mGate {
 class RotationYGate extends Q5mGate {
   readonly name: string;
   readonly matrix: Unitary;
+  /** Rotation angle in radians, as given to the constructor. The name shows it rounded. */
+  readonly angle: number;
 
   /**
    * Creates a new Y-rotation gate with the specified angle.
@@ -153,6 +161,7 @@ class RotationYGate extends Q5mGate {
    */
   constructor(theta: number) {
     super();
+    this.angle = theta;
     this.name = `RY(${theta.toFixed(3)})`;
     this.matrix = Q5mOperator.rotationY(theta).getMatrix();
   }
@@ -165,6 +174,8 @@ class RotationYGate extends Q5mGate {
 class RotationZGate extends Q5mGate {
   readonly name: string;
   readonly matrix: Unitary;
+  /** Rotation angle in radians, as given to the constructor. The name shows it rounded. */
+  readonly angle: number;
 
   /**
    * Creates a new Z-rotation gate with the specified angle.
@@ -173,6 +184,7 @@ class RotationZGate extends Q5mGate {
    */
   constructor(theta: number) {
     super();
+    this.angle = theta;
     this.name = `RZ(${theta.toFixed(3)})`;
     this.matrix = Q5mOperator.rotationZ(theta).getMatrix();
   }

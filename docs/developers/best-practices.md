@@ -582,7 +582,7 @@ Test components in isolation:
 ```typescript
 // test/quantum-analyzer.test.ts
 import { QuantumStateAnalyzer } from '../src/quantum-analyzer';
-import { createTestManager, createMockPlugin } from 'q5m/testing';
+import { createTestManager, createMockPlugin } from '@q5m/q5m/testing';
 
 describe('QuantumStateAnalyzer', () => {
   let analyzer: QuantumStateAnalyzer;
@@ -968,7 +968,7 @@ Provide practical examples:
  * 
  * ```typescript
  * import { QuantumStateAnalyzer } from 'my-extension';
- * import { Circuit, QubitState } from 'q5m/core';
+ * import { Circuit, QubitState } from '@q5m/q5m/core';
  * 
  * // Create Bell state
  * const circuit = new Circuit(2);

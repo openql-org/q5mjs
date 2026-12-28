@@ -73,7 +73,8 @@ const GATE_FACTORY_MAP: Map<string, GateFactory> = new Map<string, GateFactory>(
   [
     'p',
     (options?: GateOptions) => {
-      const theta = options?.params?.theta;
+      // toJSON() writes the angle of P as phi
+      const theta = options?.params?.phi ?? options?.params?.theta;
       return theta !== undefined ? PH(parseAngle(theta as string | number)) : S;
     },
   ],

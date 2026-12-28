@@ -7,12 +7,12 @@
  * @description
  * This module provides a native TypeScript implementation for handling
  * complex numbers, which are fundamental to quantum mechanics.
- * It includes a cached factory function for performance and exports common
+ * It includes a factory function that shares small integer values and exports common
  * mathematical constants as complex numbers.
  *
  * **Implementation:**
  * - Native TypeScript implementation of complex number operations
- * - Provides cached factory function for performance optimization
+ * - Provides a factory function that shares instances for small integer values
  * - Exports commonly used complex number constants for quantum computing
  *
  * @packageDocumentation
@@ -199,11 +199,10 @@ const _initCommonValues = (): void => {
   }
 };
 
-const _stringCache = new Map<string, Complex>();
-
 /**
  * Creates a complex number from its real and imaginary parts.
- * Uses caching for performance optimization.
+ * Shares instances for small integer values; any other value gets a new instance
+ * that holds exactly the given parts.
  *
  * @param re The real part of the complex number.
  * @param im The imaginary part of the complex number. Defaults to 0.
@@ -220,16 +219,7 @@ const complex = (re: number, im: number = 0): Complex => {
     return _commonValues[index]!;
   }
 
-  // Cache other values to avoid repeated object creation
-  const key = `${re.toPrecision(15)},${im.toPrecision(15)}`;
-  let cached = _stringCache.get(key);
-  if (!cached) {
-    cached = new Complex(re, im);
-    if (_stringCache.size < 5000) {
-      _stringCache.set(key, cached);
-    }
-  }
-  return cached;
+  return new Complex(re, im);
 };
 
 _initCommonValues();

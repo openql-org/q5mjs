@@ -215,6 +215,8 @@ class ControlledHadamardGate extends Q5mGate {
 class ControlledPhaseGate extends Q5mGate {
   readonly name: string;
   readonly matrix: Unitary;
+  /** Phase angle in radians, as given to the constructor. The name shows it rounded. */
+  readonly angle: number;
 
   /**
    * Creates a new Controlled Phase gate with specified phase angle.
@@ -223,6 +225,7 @@ class ControlledPhaseGate extends Q5mGate {
    */
   constructor(phi: number) {
     super();
+    this.angle = phi;
     this.name = `CP(${phi.toFixed(3)})`;
     this.matrix = UnitaryOperator.controlled(Q5mOperator.phaseGate(phi)).getMatrix();
   }

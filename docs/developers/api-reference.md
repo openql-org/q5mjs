@@ -10,7 +10,7 @@ The extension API provides comprehensive access to quantum computing classes, pl
 
 ### QubitState
 ```typescript
-import { QubitState } from 'q5m/extsys';
+import { QubitState } from '@q5m/q5m/extsys';
 
 const state = new QubitState(3);
 // Direct access to all QubitState methods
@@ -18,7 +18,7 @@ const state = new QubitState(3);
 
 ### Circuit
 ```typescript
-import { Circuit } from 'q5m/extsys';
+import { Circuit } from '@q5m/q5m/extsys';
 
 const circuit = new Circuit(2);
 circuit.h(0).cnot(0, 1);
@@ -27,7 +27,7 @@ circuit.h(0).cnot(0, 1);
 
 ### Complex
 ```typescript
-import { Complex } from 'q5m/extsys';
+import { Complex } from '@q5m/q5m/extsys';
 
 const complex = new Complex(1, 0);
 // Direct access to all Complex number operations
@@ -38,7 +38,7 @@ const complex = new Complex(1, 0);
 ### Q5mState
 Advanced quantum state management with memory optimization:
 ```typescript
-import { Q5mState, RepType } from 'q5m/extsys';
+import { Q5mState, RepType } from '@q5m/q5m/extsys';
 
 const qstate = new Q5mState(4); // 4-qubit system
 console.log('Representation type:', qstate.rep); // DENSE, SPARSE, or CSR
@@ -47,7 +47,7 @@ console.log('Representation type:', qstate.rep); // DENSE, SPARSE, or CSR
 ### Q5mGate
 Low-level quantum gate operations:
 ```typescript
-import { Q5mGate } from 'q5m/extsys';
+import { Q5mGate } from '@q5m/q5m/extsys';
 
 const gate = new Q5mGate(/* gate matrix */);
 // Apply to quantum states directly
@@ -56,7 +56,7 @@ const gate = new Q5mGate(/* gate matrix */);
 ### Q5mOperator
 Quantum operators for advanced computations:
 ```typescript
-import { Q5mOperator, UnitaryOperator, HermitianOperator } from 'q5m/extsys';
+import { Q5mOperator, UnitaryOperator, HermitianOperator } from '@q5m/q5m/extsys';
 
 const unitary = new UnitaryOperator(/* matrix */);
 const observable = new HermitianOperator(/* hermitian matrix */);
@@ -65,8 +65,8 @@ const observable = new HermitianOperator(/* hermitian matrix */);
 ### Q5mObserver
 Quantum measurement and observation:
 ```typescript
-import { Q5mObserver } from 'q5m/extsys';
-import type { BasisOperator } from 'q5m/extsys';
+import { Q5mObserver } from '@q5m/q5m/extsys';
+import type { BasisOperator } from '@q5m/q5m/extsys';
 
 const observer = new Q5mObserver(/* basis operators */);
 ```
@@ -74,8 +74,8 @@ const observer = new Q5mObserver(/* basis operators */);
 ### Q5mMaterial
 State representation and material properties:
 ```typescript
-import { Q5mMaterial } from 'q5m/extsys';
-import type { DensityMatrix, StateVector, Q5mIndex } from 'q5m/extsys';
+import { Q5mMaterial } from '@q5m/q5m/extsys';
+import type { DensityMatrix, StateVector, Q5mIndex } from '@q5m/q5m/extsys';
 
 const material = new Q5mMaterial(/* parameters */);
 ```
@@ -84,7 +84,7 @@ const material = new Q5mMaterial(/* parameters */);
 
 ### Quantum System Interface
 ```typescript
-import type { Q5mSystem, Q5mApplicable } from 'q5m/extsys';
+import type { Q5mSystem, Q5mApplicable } from '@q5m/q5m/extsys';
 
 // Implement quantum system interface
 class MyQuantumSystem implements Q5mSystem {
@@ -101,7 +101,7 @@ import type {
   Q5mMeasurable,
   Probability,
   ZeroOne 
-} from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
 
 // Use in quantum computations
 function processResult(result: MeasurementResult): Probability {
@@ -113,7 +113,7 @@ function processResult(result: MeasurementResult): Probability {
 
 ### DeprecationManager
 ```typescript
-import { deprecationManager, DeprecationManager } from 'q5m/extsys';
+import { deprecationManager, DeprecationManager } from '@q5m/q5m/extsys';
 
 deprecationManager.warn('oldMethod', {
   version: '1.0.0',
@@ -126,7 +126,7 @@ const customManager = DeprecationManager.getInstance();
 
 ### HookManager
 ```typescript
-import { hookManager, HookManager, HookExecutionMode } from 'q5m/extsys';
+import { hookManager, HookManager, HookExecutionMode } from '@q5m/q5m/extsys';
 
 hookManager.hook('processData', (data) => {
   // Process data
@@ -140,7 +140,7 @@ hooks.execute('myHook', data, { mode: HookExecutionMode.PARALLEL });
 
 ### EventEmitter
 ```typescript
-import { EventEmitter, eventEmitter } from 'q5m/extsys';
+import { EventEmitter, eventEmitter } from '@q5m/q5m/extsys';
 
 const emitter = new EventEmitter();
 emitter.on('event', (data) => console.log(data));
@@ -158,7 +158,7 @@ import {
   createPlugin,
   PluginManager,
   pluginManager 
-} from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
 
 // Extend BasePlugin for complex plugins
 class MyAdvancedPlugin extends BasePlugin {
@@ -180,7 +180,7 @@ import {
   PluginState,
   EventSystemError,
   EventSystemErrorType 
-} from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
 
 try {
   // Plugin operations
@@ -195,7 +195,7 @@ try {
 
 ### Profiler
 ```typescript
-import { Profiler } from 'q5m/extsys';
+import { Profiler } from '@q5m/q5m/extsys';
 
 const profiler = new Profiler();
 profiler.startTiming('operation');
@@ -205,7 +205,7 @@ const duration = profiler.endTiming('operation');
 
 ### ErrorSystem
 ```typescript
-import { ErrorSystem } from 'q5m/extsys';
+import { ErrorSystem } from '@q5m/q5m/extsys';
 
 const errorSystem = new ErrorSystem();
 // Advanced error handling and logging
@@ -215,7 +215,7 @@ const errorSystem = new ErrorSystem();
 
 ### RepType Enum
 ```typescript
-import { RepType } from 'q5m/extsys';
+import { RepType } from '@q5m/q5m/extsys';
 
 // Available representation types
 console.log(RepType.DENSE);  // Dense matrix representation
@@ -226,7 +226,7 @@ console.log(RepType.CSR);    // Compressed Sparse Row
 ## Version Information
 
 ```typescript
-import { EXTENSION_API_VERSION } from 'q5m/extsys';
+import { EXTENSION_API_VERSION } from '@q5m/q5m/extsys';
 
 console.log('Extension API Version:', EXTENSION_API_VERSION); // "1.0.0"
 ```
@@ -241,7 +241,7 @@ import {
   BasePlugin,
   deprecationManager,
   EXTENSION_API_VERSION 
-} from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
 
 class QuantumExtension extends BasePlugin {
   readonly metadata = {
