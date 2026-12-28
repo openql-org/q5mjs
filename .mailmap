@@ -1,0 +1,25 @@
+# The .mailmap file
+#
+# This file records the name and e-mail address of each contributor to q5m.js as
+# they appear in AUTHORS. Do not edit AUTHORS: it is regenerated from the git
+# history and this file at each release (node scripts/authors.mjs --update-authors).
+#
+# New contributors
+#
+# 1. Make sure `git config user.name` and `git config user.email` give the name
+#    and address you want to be recorded with, and commit.
+# 2. Run `node scripts/authors.mjs`. It reports "This author is not included in
+#    the .mailmap file:" with the name and address of your commits.
+# 3. Add a line with them to this file:
+#      Joe Bloggs <joe@bloggs.com>
+# 4. Run `node scripts/authors.mjs` again: it sorts the entries and should then
+#    report "No changes needed in .mailmap.". The CI check (Code Quality) runs it too.
+#
+# Commits under another name or address
+#
+# Map them to your entry with a line `Proper Name <proper@email> Commit Name <commit@email>`
+# (see gitmailmap(5)), for example:
+#      Joe Bloggs <joe@bloggs.com> joeb <joe@old-laptop.local>
+
+Kiyohito Yamazaki <kyamaz@openql.org>
+OpenQL Project <committer@openql.org>

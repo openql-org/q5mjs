@@ -374,28 +374,18 @@ npm run test:memory
 
 ## Contributing
 
-We welcome contributions! This project follows strict code quality standards and comprehensive testing practices.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before
+opening a pull request: it gives the checks every change must pass, the branch
+and merge rules, the changelog and release process, and the rules for
+AI-assisted contributions. Everyone taking part in the project follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
-### Quick Start for Contributors
 ```bash
 git clone https://github.com/openql-org/q5mjs.git
 cd q5mjs
-npm install
-npm run dev
+npm ci
+npm test
 ```
-
-### Code Quality Standards
-- **TypeScript**: Strict mode enabled with zero `any` types
-- **Testing**: Jest with 90%+ coverage requirement (2000+ tests)
-- **Linting**: ESLint + Prettier with zero warnings policy
-- **CI/CD**: GitHub Actions with multi-platform testing
-
-For complete contributing guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md) which covers:
-- Development setup and workflow
-- Coding standards and type safety requirements
-- Testing guidelines and coverage requirements
-- Commit message format and pull request process
-- Documentation standards and API guidelines
 
 ## License
 

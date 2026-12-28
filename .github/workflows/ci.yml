@@ -22,6 +22,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # the whole history, for the authors check
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -31,6 +34,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # every commit author is in .mailmap; a v* tag also needs AUTHORS regenerated
+      - name: Check authors
+        run: node scripts/authors.mjs ${{ startsWith(github.ref, 'refs/tags/v') && '--check-authors' || '' }}
 
       - name: Run ESLint
         run: npm run lint
