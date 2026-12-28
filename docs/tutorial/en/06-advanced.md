@@ -9,7 +9,7 @@ Real quantum computers are noisy and prone to errors. Quantum error correction p
 ### Simple Error Correction: Bit Flip Code
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 class BitFlipErrorCorrection {
   private circuit: Circuit;
@@ -597,7 +597,7 @@ demonstrateQuantumML();
 ### Export to Other Frameworks
 
 ```typescript
-import { exportToQiskit, exportToOpenQASM, exportToCirq } from 'q5m';
+import { exportToQiskit, exportToOpenQASM, exportToCirq } from '@q5m/q5m';
 
 function demonstrateExports() {
   // Create a complex circuit

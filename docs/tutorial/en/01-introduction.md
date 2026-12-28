@@ -23,7 +23,7 @@ q5m.js is a modern TypeScript library for quantum computing simulations. It prov
 Let's start with the simplest possible quantum circuit - a single qubit:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 // Create a circuit with 1 qubit
 const circuit = new Circuit(1);
@@ -74,7 +74,7 @@ console.log(probabilities);
 The Hadamard gate creates a superposition - putting a qubit in a state where it's equally likely to be measured as 0 or 1:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 const circuit = new Circuit(1);
 
@@ -97,7 +97,7 @@ console.log(state.amplitudes());
 Measurement collapses the quantum superposition into a definite classical result:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 const circuit = new Circuit(1);
 circuit.h(0); // Create superposition

@@ -7,7 +7,7 @@ This guide explains how to use the q5m.js extension API for building extension p
 ### Basic Usage
 
 ```typescript
-import { QubitState, Circuit, Complex } from 'q5m/extsys';
+import { QubitState, Circuit, Complex } from '@q5m/q5m/extsys';
 
 // Create quantum states
 const state = new QubitState(3);
@@ -27,7 +27,7 @@ import {
   deprecationManager, 
   hookManager, 
   EventEmitter 
-} from 'q5m/extsys';
+} from '@q5m/q5m/extsys';
 
 // Deprecation management
 deprecationManager.warn('oldMethod', {
@@ -64,7 +64,7 @@ emitter.on('quantum-result', (result) => {
 ### Example Extension
 
 ```typescript
-import { QubitState, Circuit, deprecationManager } from 'q5m/extsys';
+import { QubitState, Circuit, deprecationManager } from '@q5m/q5m/extsys';
 
 export class QuantumExtension {
   createBellState(): QubitState {
