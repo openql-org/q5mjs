@@ -437,4 +437,30 @@ describe('Performance Benchmarks', () => {
       expect(uniqueNames.has('Bell State Preparation')).toBe(true);
     });
   });
+
+  describe('Dense Circuit Execution', () => {
+    // Generous limits: they catch a return to per-amplitude objects, not small changes
+    it.each([
+      [12, 200],
+      [16, 1000],
+      [18, 3000],
+      [20, 10000],
+    ])('should execute a dense %i-qubit circuit within %i ms', (numQubits, limit) => {
+      const circuit = new Circuit(numQubits);
+      for (let i = 0; i < numQubits; i++) {
+        circuit.h(i).rz(i, 0.3 + i).ry(i, 0.7);
+      }
+      for (let i = 0; i + 1 < numQubits; i++) {
+        circuit.cnot(i, i + 1);
+      }
+
+      const start = performance.now();
+      const result = circuit.execute();
+      const elapsed = performance.now() - start;
+
+      console.log(`Dense ${numQubits}-qubit circuit: ${elapsed.toFixed(1)}ms`);
+      expect(result.success).toBe(true);
+      expect(elapsed).toBeLessThan(limit);
+    }, 30000);
+  });
 });

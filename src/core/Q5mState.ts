@@ -431,19 +431,24 @@ abstract class Q5mState<
 
   /** Selects the appropriate representation for the quantum state. */
   protected chooseSparseRepresentation(stateVector: Amplitude[]): void {
-    const amplitudes = new Map<number, Amplitude>();
-    let nonZeroCount = 0;
     const TOLERANCE = 1e-12; // Improved tolerance for better quantum precision
+    const nonZeroIndices: number[] = [];
 
     for (let i = 0; i < stateVector.length; i++) {
-      const amplitude = stateVector[i]!;
-      if (amplitude.abs() > TOLERANCE) {
-        amplitudes.set(i, amplitude);
-        nonZeroCount++;
+      if (stateVector[i]!.abs() > TOLERANCE) {
+        nonZeroIndices.push(i);
       }
     }
 
-    const representationType = this.selectRepType(stateVector.length, nonZeroCount);
+    const representationType = this.selectRepType(stateVector.length, nonZeroIndices.length);
+
+    // Build the index map only when a sparse representation will use it
+    const amplitudes = new Map<number, Amplitude>();
+    if (representationType !== RepType.DENSE) {
+      for (const index of nonZeroIndices) {
+        amplitudes.set(index, stateVector[index]!);
+      }
+    }
 
     switch (representationType) {
       case RepType.DENSE:
