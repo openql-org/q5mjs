@@ -1161,7 +1161,7 @@ describe('CircuitExecutor', () => {
       const gate = new CNOTGate();
       
       expect(() => {
-        CircuitExecutor['applyTwoQubitGate'](state, gate, 5, 1);
+        CircuitExecutor.executeInstruction(state, { gate, targets: [5, 1] });
       }).toThrow('Invalid qubit index: 5');
     });
 
@@ -1170,7 +1170,7 @@ describe('CircuitExecutor', () => {
       const gate = new CNOTGate();
       
       expect(() => {
-        CircuitExecutor['applyTwoQubitGate'](state, gate, 0, 5);
+        CircuitExecutor.executeInstruction(state, { gate, targets: [0, 5] });
       }).toThrow('Invalid qubit index: 5');
     });
 
@@ -1179,7 +1179,7 @@ describe('CircuitExecutor', () => {
       const gate = new CNOTGate();
       
       expect(() => {
-        CircuitExecutor['applyTwoQubitGate'](state, gate, 1, 1);
+        CircuitExecutor.executeInstruction(state, { gate, targets: [1, 1] });
       }).toThrow('Cannot apply two-qubit gate to the same target');
     });
 
