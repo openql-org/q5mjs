@@ -1026,11 +1026,7 @@ abstract class BaseCircuit implements Q5mExecutable {
         // Convert complex objects to JSON representation
         try {
           serialized[key] = JSON.parse(JSON.stringify(value)) as
-            | string
-            | number
-            | boolean
-            | object
-            | null;
+            string | number | boolean | object | null;
         } catch {
           if (typeof value === 'object' && value !== null) {
             serialized[key] = '[object]';
