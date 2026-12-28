@@ -45,6 +45,12 @@ jobs:
         run: npm run docs
         continue-on-error: true
       
+      # Publish first, so that a failure stops the job before the GitHub Release is created
+      - name: Publish to NPM
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -55,12 +61,6 @@ jobs:
             dist/**/*
             LICENSE
             README.md
-      
-      - name: Publish to NPM
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        continue-on-error: true
       
       - name: Publish to GitHub Packages
         run: |

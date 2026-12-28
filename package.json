@@ -6,19 +6,19 @@
   },
   "type": "module",
   "description": "A modern TypeScript library for quantum computing simulations",
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "require": "./dist/index.cjs"
     },
     "./core": {
       "types": "./dist/core-entry.d.ts",
       "import": "./dist/q5m.core.js",
-      "require": "./dist/q5m.core.js"
+      "require": "./dist/q5m.core.cjs"
     },
     "./umd": {
       "types": "./dist/index.d.ts",
@@ -45,6 +45,7 @@
     "clean": "rm -rf dist && mkdir -p dist",
     "test": "jest --config jest.config.unit.cjs",
     "test:all": "jest",
+    "test:package": "node scripts/test-package.mjs",
     "test:integration": "jest --testPathPatterns=integration",
     "test:watch": "jest --watch",
     "test:coverage": "jest --config jest.config.unit.cjs --coverage",

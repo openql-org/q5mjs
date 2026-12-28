@@ -18,6 +18,9 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- `require('@q5m/q5m')` returns the library. It returned an empty object, because
+  Node.js loaded the CommonJS bundle as an ES module. The CommonJS bundles are
+  now `dist/index.cjs` and `dist/q5m.core.cjs`; `dist/index.js` is removed.
 - `Circuit.toUnitary()` and `Circuit.toMatrix()` agree with `execute()`. They
   multiplied the gates in reverse order and treated `cnot(1, 0)` as
   `cnot(0, 1)`, so the returned matrix changes for the affected circuits.

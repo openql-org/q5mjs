@@ -155,6 +155,39 @@ const builds = [
     },
   },
   
+  // Core bundle for CommonJS
+  {
+    name: 'core-cjs',
+    entryPoints: ['src/core-entry.ts'],
+    outfile: 'dist/q5m.core.cjs',
+    format: 'cjs',
+    bundle: true,
+    minify: true,
+    sourcemap: false, // Remove sourcemap to save size
+    treeShaking: true,
+    platform: 'neutral',
+    external: [], // Bundle everything for optimal tree-shaking
+    splitting: false,
+    plugins: [createOptimizationPlugin(), createCoreOptimizationPlugin()], // Use both optimization plugins
+    mangleProps: /^_/,
+    reserveProps: /^__/,
+    drop: ['console', 'debugger'], // Remove debug code
+    pure: ['console.log', 'console.info', 'console.debug', 'console.warn'],
+    legalComments: 'none', // Remove license comments
+    keepNames: false, // Allow function name mangling
+    charset: 'utf8',
+    mainFields: ['module', 'main'],
+    minifyWhitespace: true,
+    minifyIdentifiers: true,
+    minifySyntax: true,
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      '__DEV__': 'false',
+      'DEBUG': 'false',
+      'NODE_ENV': '"production"',
+    },
+  },
+  
   // Full ESM bundle
   {
     name: 'esm',
@@ -188,7 +221,7 @@ const builds = [
   {
     name: 'cjs',
     entryPoints: ['src/index.ts'],
-    outfile: 'dist/index.js',
+    outfile: 'dist/index.cjs', // .js would be loaded as an ES module ("type": "module")
     format: 'cjs',
     bundle: true,
     minify: true,

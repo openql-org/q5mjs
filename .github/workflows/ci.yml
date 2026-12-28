@@ -75,6 +75,12 @@ jobs:
       - name: Run integration tests
         run: npm run test:integration
 
+      - name: Build package
+        run: npm run build
+
+      - name: Load the built package with import and require
+        run: npm run test:package
+
   # E2E Testing
   e2e-tests:
     name: E2E Tests
