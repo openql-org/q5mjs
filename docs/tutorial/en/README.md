@@ -73,7 +73,7 @@ This tutorial consists of 6 progressive chapters that build upon each other:
 
 ### Installation
 ```bash
-npm install q5m
+npm install @q5m/q5m
 ```
 
 Or for the latest development version:

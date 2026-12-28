@@ -44,8 +44,8 @@ enum PluginState {
 The simplest way to create a plugin is by extending `BasePlugin`:
 
 ```typescript
-import { BasePlugin } from 'q5m/plugins';
-import type { PluginMetadata } from 'q5m/plugins';
+import { BasePlugin } from '@q5m/q5m/plugins';
+import type { PluginMetadata } from '@q5m/q5m/plugins';
 
 class MyQuantumPlugin extends BasePlugin {
   readonly metadata: PluginMetadata = {
@@ -109,7 +109,7 @@ class MyQuantumPlugin extends BasePlugin {
 For simple plugins, use the factory function:
 
 ```typescript
-import { createPlugin } from 'q5m';
+import { createPlugin } from '@q5m/q5m';
 
 const utilsPlugin = createPlugin(
   'quantum-utils',
@@ -135,7 +135,7 @@ const utilsPlugin = createPlugin(
 ### Registering Plugins
 
 ```typescript
-import { pluginManager } from 'q5m';
+import { pluginManager } from '@q5m/q5m';
 
 // Register with default options
 await pluginManager.register('my-plugin', new MyQuantumPlugin());
@@ -177,7 +177,7 @@ console.log('Registered plugins:', allPlugins);
 ### Listening to Plugin Events
 
 ```typescript
-import { pluginManager } from 'q5m';
+import { pluginManager } from '@q5m/q5m';
 
 // Listen to plugin lifecycle events
 pluginManager.on('plugin:registered', ({ pluginId, plugin }) => {
@@ -221,7 +221,7 @@ The hook system allows plugins to intercept and modify data at specific processi
 ### Registering Hooks
 
 ```typescript
-import { pluginManager } from 'q5m';
+import { pluginManager } from '@q5m/q5m';
 
 // Register global hooks
 pluginManager.registerGlobalHook('circuit:before-execute', (circuit, pluginId) => {

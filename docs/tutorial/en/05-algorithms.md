@@ -21,7 +21,7 @@ Grover's algorithm finds a marked item in an unsorted database quadratically fas
 ### How It Works
 
 ```typescript
-import { groverSearchForItem } from 'q5m';
+import { groverSearchForItem } from '@q5m/q5m';
 
 // Search for the item "101" in a 3-qubit space (8 possible items)
 const searchTarget = '101';
@@ -42,7 +42,7 @@ console.log(`Probability of finding ${searchTarget}:`, searchState.probability(t
 Let's understand how Grover's algorithm works by building it step by step:
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 function manualGrover(numQubits: number, targetIndex: number, iterations?: number): Circuit {
   const circuit = new Circuit(numQubits);
@@ -126,7 +126,7 @@ console.log('Manual Grover result:', state.probabilities());
 ### Grover Success Probability
 
 ```typescript
-import { groverSuccessProbability } from 'q5m';
+import { groverSuccessProbability } from '@q5m/q5m';
 
 function analyzeGroverPerformance(numQubits: number, targetItem: string) {
   const N = 2 ** numQubits;
@@ -154,7 +154,7 @@ The QFT is the quantum analog of the classical Fast Fourier Transform and is a k
 ### Basic QFT
 
 ```typescript
-import { createQFTCircuit, quantumFourierTransform } from 'q5m';
+import { createQFTCircuit, quantumFourierTransform } from '@q5m/q5m';
 
 // Create a 3-qubit QFT circuit
 const qftCircuit = createQFTCircuit(3);
@@ -174,7 +174,7 @@ console.log('QFT result probabilities:', qftResult.probabilities());
 ### QFT for Encoding and Decoding
 
 ```typescript
-import { qftEncode } from 'q5m';
+import { qftEncode } from '@q5m/q5m';
 
 function demonstrateQFTEncoding() {
   const numQubits = 3;
@@ -217,7 +217,7 @@ Phase estimation extracts the eigenvalue (phase) of a unitary operator for a giv
 ### Basic Phase Estimation
 
 ```typescript
-import { quantumPhaseEstimation, createPhaseEstimationCircuit } from 'q5m';
+import { quantumPhaseEstimation, createPhaseEstimationCircuit } from '@q5m/q5m';
 
 function estimatePhase() {
   const precisionQubits = 4; // Number of qubits for phase precision
@@ -247,7 +247,7 @@ estimatePhase();
 ### Advanced Phase Estimation
 
 ```typescript
-import { estimateEigenstatePhase } from 'q5m';
+import { estimateEigenstatePhase } from '@q5m/q5m';
 
 function advancedPhaseEstimation() {
   // Estimate phase for different operators
@@ -275,7 +275,7 @@ advancedPhaseEstimation();
 A generalization of Grover's algorithm for amplifying any marked amplitude.
 
 ```typescript
-import { amplitudeAmplification } from 'q5m';
+import { amplitudeAmplification } from '@q5m/q5m';
 
 function demonstrateAmplitudeAmplification() {
   const numQubits = 3;
@@ -412,7 +412,7 @@ Design an amplitude amplification algorithm for a specific search problem.
 
 ```typescript
 // Exercise 1: Multiple item Grover
-import { groverSearchForMultipleItems } from 'q5m';
+import { groverSearchForMultipleItems } from '@q5m/q5m';
 
 function multiGroverTest() {
   const numQubits = 3;

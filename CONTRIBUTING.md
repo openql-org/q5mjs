@@ -9,6 +9,7 @@ Thank you for your interest in contributing to q5m.js! This document provides gu
 - [Development Setup](#development-setup)
 - [Coding Standards](#coding-standards)
 - [Testing Guidelines](#testing-guidelines)
+- [Branches and Merging](#branches-and-merging)
 - [Commit Guidelines](#commit-guidelines)
 - [Pull Request Process](#pull-request-process)
 - [Issue Reporting](#issue-reporting)
@@ -246,6 +247,25 @@ describe('Performance', () => {
 });
 ```
 
+## Branches and Merging
+
+| Branch | Purpose | Merged into |
+| --- | --- | --- |
+| `feature/<m.n.p>/<alpha\|beta>` | Work on version `<m.n.p>`, e.g. `feature/0.1.2/alpha` | `develop/<m.n>.x` |
+| `develop/<m.n>.x` | Integration for the `<m.n>` series, e.g. `develop/0.1.x` | `main` |
+| `main` | Released versions | - |
+
+- Work happens on `feature/<m.n.p>/<alpha|beta>` and is merged into
+  `develop/<m.n>.x`, then into `main`. Nothing is committed directly to
+  `develop/*` or `main`.
+- A feature branch is **squash-merged** into `develop/<m.n>.x`: its commits
+  become one commit whose message summarizes the whole change (for several
+  separate changes, the message of each under its own heading).
+- `develop/<m.n>.x` is merged into `main` through a pull request with a
+  **merge commit** (not squashed or rebased), so that `main` keeps the history
+  of `develop/<m.n>.x` and the next pull request shows only the new changes.
+- Releases are tagged `v<version>` on that merge commit.
+
 ## Commit Guidelines
 
 ### Commit Message Format
@@ -312,11 +332,13 @@ BREAKING CHANGE: GroverOptions.iterations now defaults to undefined
 
 ### Before Submitting
 
-1. **Update your branch**:
+1. **Update your branch** with the `develop/<m.n>.x` branch it will be merged into:
    ```bash
    git fetch origin
-   git rebase origin/main
+   git merge origin/develop/0.1.x
    ```
+   Open the pull request against that branch, not `main` (see
+   [Branches and Merging](#branches-and-merging)).
 
 2. **Run all checks**:
    ```bash
@@ -479,9 +501,10 @@ We use [Semantic Versioning](https://semver.org/):
 1. Update CHANGELOG.md
 2. Run full test suite
 3. Update version in package.json
-4. Create git tag
-5. Generate release notes
-6. Publish to npm
+4. Merge `develop/<m.n>.x` into `main` through a pull request with a merge commit
+5. Create the git tag `v<version>` on that merge commit
+6. Generate release notes
+7. Publish to npm
 
 ## Getting Help
 

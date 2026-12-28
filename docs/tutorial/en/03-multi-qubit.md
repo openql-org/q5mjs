@@ -13,7 +13,7 @@ A two-qubit system has four possible computational basis states:
 - |11⟩ - both qubits in state 1
 
 ```typescript
-import { Circuit } from 'q5m';
+import { Circuit } from '@q5m/q5m';
 
 // Start with two qubits in |00⟩
 const circuit = new Circuit(2);
@@ -102,7 +102,7 @@ psiMinus.h(0).cnot(0, 1).x(1).z(0);
 When you measure one qubit of an entangled pair, you instantly know the state of the other:
 
 ```typescript
-import { Circuit, Measurement } from 'q5m';
+import { Circuit, Measurement } from '@q5m/q5m';
 
 // Create Bell state
 const circuit = new Circuit(2);
@@ -187,7 +187,7 @@ Compare this to the entangled Bell state we created earlier - it cannot be facto
 ### Practical Entanglement Detection
 
 ```typescript
-import { Measurement } from 'q5m';
+import { Measurement } from '@q5m/q5m';
 
 function isEntangled(circuit: Circuit): boolean {
   const state = circuit.execute();
