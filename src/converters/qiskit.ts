@@ -13,6 +13,7 @@
 
 import type { Circuit } from '../core/Circuit';
 import { hasCReg } from '../core/Circuit';
+import { formatAngle, gateAngle } from './angle';
 
 /**
  * Defines the options for exporting a circuit to Qiskit Python code.
@@ -100,7 +101,7 @@ function exportToQiskit(circuit: Circuit, options: QiskitExportOptions = {}): st
 
   const instructions = circuit.instructionsList();
   for (const instr of instructions) {
-    const qiskitGate = gateToQiskit(instr.gate.name, instr.targets);
+    const qiskitGate = gateToQiskit(instr.gate.name, instr.targets, gateAngle(instr.gate));
     if (qiskitGate) {
       qiskitCode += `${circuitVariableName}.${qiskitGate}\n`;
     }
@@ -156,7 +157,9 @@ function exportToQiskit(circuit: Circuit, options: QiskitExportOptions = {}): st
  * @returns A string for the Qiskit method call, or null if not supported.
  * @internal
  */
-function gateToQiskit(gateName: string, qubits: number[]): string | null {
+function gateToQiskit(gateName: string, qubits: number[], angle?: number): string | null {
+  // Exact angle of the gate, or the rounded one shown in its name
+  const angleText = angle !== undefined ? formatAngle(angle) : gateName.match(/\(([^)]+)\)/)?.[1];
   const gate = gateName.toLowerCase();
 
   // Extract base gate name (remove parameters if present)
@@ -204,10 +207,8 @@ function gateToQiskit(gateName: string, qubits: number[]): string | null {
 
   // Handle parameterized gates
   if (['rx', 'ry', 'rz', 'p', 'cp'].includes(qiskitGateName)) {
-    // Extract parameter from gate name if it exists
-    const paramMatch = gateName.match(/\(([^)]+)\)/);
-    if (paramMatch && paramMatch[1]) {
-      return `${qiskitGateName}(${paramMatch[1]}, ${qubitArgs})`;
+    if (angleText) {
+      return `${qiskitGateName}(${angleText}, ${qubitArgs})`;
     }
     // Default angle if not specified
     return `${qiskitGateName}(3.14159/2, ${qubitArgs})`;
