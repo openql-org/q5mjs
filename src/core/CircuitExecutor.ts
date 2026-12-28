@@ -472,10 +472,9 @@ class CircuitExecutor {
       }
     }
 
-    // Apply each gate in reverse order (last gate first in matrix multiplication)
+    // Multiply each gate from the left, in circuit order
     // Circuit: H → CNOT becomes Matrix: CNOT × H × I
-    for (let idx = instructions.length - 1; idx >= 0; idx--) {
-      const instruction = instructions[idx]!;
+    for (const instruction of instructions) {
       const gateMatrix = this.computeGateMatrix(numQubits, instruction);
       // Multiply: result = gateMatrix × unitary
       const result = matXmat(gateMatrix, unitary);
@@ -558,16 +557,10 @@ class CircuitExecutor {
           const j2 = (j & mask2) !== 0 ? 1 : 0;
 
           if ((i & ~(mask1 | mask2)) === (j & ~(mask1 | mask2))) {
+            // target1 is the more significant qubit of the gate matrix index
             const iIndex = (i1 << 1) | i2;
             const jIndex = (j1 << 1) | j2;
-            if (target1 > target2) {
-              // Swap indices if target order is reversed
-              const iSwap = ((iIndex & 2) >> 1) | ((iIndex & 1) << 1);
-              const jSwap = ((jIndex & 2) >> 1) | ((jIndex & 1) << 1);
-              result[i]![j] = gate.matrix[iSwap]![jSwap]!;
-            } else {
-              result[i]![j] = gate.matrix[iIndex]![jIndex]!;
-            }
+            result[i]![j] = gate.matrix[iIndex]![jIndex]!;
           } else {
             result[i]![j] = complex(0, 0);
           }

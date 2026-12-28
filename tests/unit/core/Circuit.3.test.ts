@@ -80,12 +80,12 @@ describe('Circuit Unitary Matrix Computation', () => {
       // Expected: CNOT × H ⊗ I
       const sqrt2 = Math.sqrt(2);
       expect(unitary[0]![0]!.re).toBeCloseTo(1/sqrt2);
-      expect(unitary[0]![3]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[0]![2]!.re).toBeCloseTo(1/sqrt2);
       expect(unitary[1]![1]!.re).toBeCloseTo(1/sqrt2);
-      expect(unitary[1]![2]!.re).toBeCloseTo(1/sqrt2);
-      expect(unitary[2]![0]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[1]![3]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[2]![1]!.re).toBeCloseTo(1/sqrt2);
       expect(unitary[2]![3]!.re).toBeCloseTo(-1/sqrt2);
-      expect(unitary[3]![1]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[3]![0]!.re).toBeCloseTo(1/sqrt2);
       expect(unitary[3]![2]!.re).toBeCloseTo(-1/sqrt2);
     });
 
@@ -272,11 +272,11 @@ describe('Circuit Unitary Matrix Computation', () => {
       // GHZ state preparation: |000⟩ -> (|000⟩ + |111⟩)/√2
       const sqrt2 = Math.sqrt(2);
       expect(unitary[0]![0]!.re).toBeCloseTo(1/sqrt2);
-      expect(unitary[0]![7]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[7]![0]!.re).toBeCloseTo(1/sqrt2);
       
       // Check other basis states
       expect(unitary[1]![1]!.re).toBeCloseTo(1/sqrt2);
-      expect(unitary[1]![6]!.re).toBeCloseTo(1/sqrt2);
+      expect(unitary[6]![1]!.re).toBeCloseTo(1/sqrt2);
     });
 
     it('should handle W state preparation circuit', () => {
@@ -315,9 +315,9 @@ describe('Circuit Unitary Matrix Computation', () => {
       // |000⟩ -> |000⟩
       expect(unitary[0]![0]!.re).toBeCloseTo(1);
       // |100⟩ -> |110⟩
-      expect(unitary[4]![6]!.re).toBeCloseTo(1);
+      expect(unitary[6]![4]!.re).toBeCloseTo(1);
       // |110⟩ -> |101⟩
-      expect(unitary[6]![5]!.re).toBeCloseTo(1);
+      expect(unitary[5]![6]!.re).toBeCloseTo(1);
     });
 
     it('should handle mixed single and two-qubit gates on 3 qubits', () => {

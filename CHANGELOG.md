@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to the published package of this repository (`@q5m/q5m`)
+are recorded in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- `Circuit.execute()` and `Circuit.run()` apply gates in place on typed arrays.
+  On an Apple M1, a dense 16-qubit, 63-gate circuit takes about 20 ms instead
+  of 1.6 s. The public API is unchanged.
+
+### Fixed
+
+- `Circuit.toUnitary()` and `Circuit.toMatrix()` agree with `execute()`. They
+  multiplied the gates in reverse order and treated `cnot(1, 0)` as
+  `cnot(0, 1)`, so the returned matrix changes for the affected circuits.
+  Remove any workaround, such as reversing the circuit.
+- `complex()` returns exactly the values it is given. It could return an earlier
+  value that agreed to 15 significant digits, for example `0.3` for `0.1 + 0.2`.
+- The README and the documentation use the published package name, `@q5m/q5m`,
+  instead of `q5m`.
+
+## [0.1.1] - 2025-09-07
+
+Published to npm. The changes were not recorded.
+
+## [0.1.0] - 2025-09-07
+
+First version. It is no longer available on npm.
+
+[Unreleased]: https://github.com/openql-org/q5mjs/compare/v0.1.1...develop/v0.1.0
+[0.1.1]: https://github.com/openql-org/q5mjs/releases/tag/v0.1.1
+[0.1.0]: https://github.com/openql-org/q5mjs/commit/b77708f
