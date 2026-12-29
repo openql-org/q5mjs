@@ -5,6 +5,7 @@ import { Q5mObserver } from '@/core/Q5mObserver';
 import { QubitState } from '@/core/QubitState';
 import { complex } from '@/math/complex';
 import { createHermitian } from '@/math/hermitian';
+import * as q5mObserverModule from '../../../src/core/Q5mObserver';
 
 describe('Q5mObserver - Full Tests', () => {
   describe('basic functionality', () => {
@@ -538,7 +539,7 @@ describe('Q5mObserver - Full Tests', () => {
 
     it('should test exported type guard functions (functions 17-19)', () => {
       // Import the type guard functions that are exported from Q5mObserver module
-      const { isMeasurementResult, isProbability, isZeroOne } = require('../../../src/core/Q5mObserver');
+      const { isMeasurementResult, isProbability, isZeroOne } = q5mObserverModule;
       
       // Test isMeasurementResult
       const validResult = {

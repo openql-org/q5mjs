@@ -262,7 +262,7 @@ describe('Q5mState - Full Test Suite', () => {
       
       // Mock console.warn
       const originalWarn = console.warn;
-      const warnMock = jest.fn();
+      const warnMock = vi.fn();
       console.warn = warnMock;
       
       // Force unknown representation type
@@ -333,7 +333,7 @@ describe('Q5mState - Full Test Suite', () => {
       const unknownState = new TestState(1);
       (unknownState as any).rep = 999; // Unknown type
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       const amp = unknownState.amplitude(0);
       
       expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown representation type: 999'));
@@ -444,7 +444,7 @@ describe('Q5mState - Full Test Suite', () => {
       }
       
       const state = new TestState(2);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const amplitudes = state.amplitudes();
       
@@ -623,7 +623,7 @@ describe('Q5mState - Full Test Suite', () => {
       }
       
       const state = new TestState(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const amp = state.amplitude(0);
       
@@ -879,7 +879,7 @@ describe('Q5mState - Full Test Suite', () => {
         }
 
         const originalWarn = console.warn;
-        console.warn = jest.fn();
+        console.warn = vi.fn();
         
         try {
           const state = new TestUnknownRepState();
@@ -1021,12 +1021,12 @@ describe('Q5mState - Full Test Suite', () => {
         const sparseAmps = new Map([[0, complex(1, 0)]]);
         
         // Mock CSR creation methods
-        (state as any).createCSRFromSparse = jest.fn().mockReturnValue({
+        (state as any).createCSRFromSparse = vi.fn().mockReturnValue({
           values: [complex(1, 0)],
           colInd: [0],
           rowPtr: [0, 1]
         });
-        (state as any).optimizeCSRFormat = jest.fn().mockReturnValue({
+        (state as any).optimizeCSRFormat = vi.fn().mockReturnValue({
           valuesReal: [1],
           valuesImag: [0],
           colInd: [0]
@@ -1052,7 +1052,7 @@ describe('Q5mState - Full Test Suite', () => {
         (state as any)._memoizedAmplitudes = [complex(1, 0), complex(0, 0)];
         
         // Mock invalidate method
-        (state as any).invalidateAmplitudesCache = jest.fn();
+        (state as any).invalidateAmplitudesCache = vi.fn();
         
         state.testSwitchRepresentation(RepType.DENSE, { sparseAmps, stateVector });
         
@@ -1197,7 +1197,7 @@ describe('Q5mState - Full Test Suite', () => {
           const state = new TestQ5mState(3);
           
           // Mock the protected selectRepType method
-          const mockSelectRepType = jest.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.SPARSE);
+          const mockSelectRepType = vi.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.SPARSE);
           
           // Create vector with few non-zero elements
           const vector = Array(8).fill(complex(0, 0));
@@ -1223,7 +1223,7 @@ describe('Q5mState - Full Test Suite', () => {
             complex(0.1, 0)          // Non-zero
           ];
           
-          const mockSelectRepType = jest.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.DENSE);
+          const mockSelectRepType = vi.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.DENSE);
           
           state.testChooseSparse(vector);
           
@@ -1237,11 +1237,11 @@ describe('Q5mState - Full Test Suite', () => {
           const state = new TestQ5mState(2);
           
           // Mock selectRepType to return CSR and test the CSR switch path
-          const mockSelectRepType = jest.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.CSR);
+          const mockSelectRepType = vi.spyOn(state as any, 'selectRepType').mockReturnValue(RepType.CSR);
           
           // Mock CSR creation methods to avoid undefined method errors
-          const mockCreateCSR = jest.spyOn(state as any, 'createCSRFromSparse').mockReturnValue({});
-          const mockOptimizeCSR = jest.spyOn(state as any, 'optimizeCSRFormat').mockReturnValue({});
+          const mockCreateCSR = vi.spyOn(state as any, 'createCSRFromSparse').mockReturnValue({});
+          const mockOptimizeCSR = vi.spyOn(state as any, 'optimizeCSRFormat').mockReturnValue({});
           
           const vector = [complex(1, 0), complex(0, 0), complex(0, 0), complex(0, 0)];
           
@@ -1355,7 +1355,7 @@ describe('Q5mState - Full Test Suite', () => {
       
       // Mock console.warn to capture the warning
       const originalWarn = console.warn;
-      console.warn = jest.fn();
+      console.warn = vi.fn();
       
       // Force unknown representation type
       (state as any).rep = 'unknown' as any;
@@ -1403,7 +1403,7 @@ describe('Q5mState - Full Test Suite', () => {
     });
     
     it('should test getAmplitude with unknown representation type', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation();
+      const spy = vi.spyOn(console, 'warn').mockImplementation();
       const state = new TestQ5mState(1, [complex(1, 0), complex(0, 0)]);
       
       // Manually set an unknown representation type
@@ -1417,7 +1417,7 @@ describe('Q5mState - Full Test Suite', () => {
     });
     
     it('should test memoryUsage with unknown representation type', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation();
+      const spy = vi.spyOn(console, 'warn').mockImplementation();
       const state = new TestQ5mState(1, [complex(1, 0), complex(0, 0)]);
       
       // Set unknown representation type
@@ -1462,7 +1462,7 @@ describe('Q5mState - Full Test Suite', () => {
     });
     
     it('should test applyUnitaryOptimized with unknown representation', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation();
+      const spy = vi.spyOn(console, 'warn').mockImplementation();
       const state = new TestQ5mState(1, [complex(1, 0), complex(0, 0)]);
       
       // Create unitary matrix
@@ -1482,7 +1482,7 @@ describe('Q5mState - Full Test Suite', () => {
     });
     
     it('should test applyBlockStructuredGate with unknown representation', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation();
+      const spy = vi.spyOn(console, 'warn').mockImplementation();
       const state = new TestQ5mState(1, [complex(1, 0), complex(0, 0)]);
       
       // Create block matrix
@@ -1919,7 +1919,7 @@ describe('Q5mState - Full Test Suite', () => {
     });
     
     it('should test amplitude method unknown representation case', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation();
+      const spy = vi.spyOn(console, 'warn').mockImplementation();
       const state = new TestQ5mState(1, [complex(1, 0), complex(0, 0)]);
       
       // Mock getRepState to return unknown representation type

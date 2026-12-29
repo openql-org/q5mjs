@@ -14,6 +14,7 @@ import type {
   NotebookRenderOptions,
   JupyterWindow,
 } from '@/notebook/index';
+import * as notebookIndexModule from '../../../src/notebook/index';
 
 describe('Notebook Module Index', () => {
   describe('Exports', () => {
@@ -104,12 +105,12 @@ describe('Notebook Module Index', () => {
 
   describe('Module Integration', () => {
     beforeEach(() => {
-      jest.spyOn(console, 'info').mockImplementation();
-      jest.spyOn(console, 'warn').mockImplementation();
+      vi.spyOn(console, 'info').mockImplementation();
+      vi.spyOn(console, 'warn').mockImplementation();
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('should create NotebookOutput instances', () => {
@@ -306,7 +307,7 @@ describe('Notebook Module Index', () => {
 
   describe('Module Completeness', () => {
     it('should provide all expected exports', () => {
-      const notebookModule = require('../../../src/notebook/index');
+      const notebookModule = notebookIndexModule;
 
       // Check all exports are present
       const expectedExports = [
@@ -324,7 +325,7 @@ describe('Notebook Module Index', () => {
     });
 
     it('should not export unexpected items', () => {
-      const notebookModule = require('../../../src/notebook/index');
+      const notebookModule = notebookIndexModule;
       const exports = Object.keys(notebookModule);
 
       // Should not have internal/private exports
@@ -339,8 +340,8 @@ describe('Notebook Module Index', () => {
 
     it('should maintain consistency across imports', () => {
       // Test that multiple imports of the same module return the same references
-      const import1 = require('../../../src/notebook/index');
-      const import2 = require('../../../src/notebook/index');
+      const import1 = notebookIndexModule;
+      const import2 = notebookIndexModule;
 
       expect(import1.NotebookRenderer).toBe(import2.NotebookRenderer);
       expect(import1.NotebookOutput).toBe(import2.NotebookOutput);

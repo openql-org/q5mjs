@@ -9,7 +9,7 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...globals.jest
+        ...globals.vitest
       },
       parserOptions: {
         ecmaVersion: 2022,
@@ -72,7 +72,6 @@ export default [
       "**/*.spec.ts",
       "*.config.js",
       "*.config.ts",
-      "jest.config.js",
       "vite.config.ts",
       "**/*.d.ts"
     ]

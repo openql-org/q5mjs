@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
 
 import * as FullEntry from '@/full-entry';
+import * as complexModule from '@/math/complex';
+import * as qubitStateModule from '@/core/QubitState';
 
 describe('full-entry module', () => {
   describe('Single-Qubit Gate Classes', () => {
@@ -157,7 +159,7 @@ describe('full-entry module', () => {
 
   describe('Advanced Gate Features', () => {
     it('should support UnitaryGate with custom parameters', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       const alpha = complex(1, 0);
       const beta = complex(0, 1);
       
@@ -171,7 +173,7 @@ describe('full-entry module', () => {
     });
 
     it('should support ControlledUnitaryGate with custom parameters', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       const alpha = complex(1, 0);
       const beta = complex(0, 1);
       
@@ -185,7 +187,7 @@ describe('full-entry module', () => {
     });
 
     it('should support static factory methods', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       const alpha = complex(0.8, 0);
       const beta = complex(0.6, 0);
       
@@ -203,7 +205,7 @@ describe('full-entry module', () => {
 
   describe('Gate Composition and Integration', () => {
     it('should work with QubitState from core', () => {
-      const { QubitState } = require('@/core/QubitState');
+      const { QubitState } = qubitStateModule;
       
       const state = new QubitState(1);
       const hadamard = new FullEntry.HadamardGate();
@@ -237,7 +239,7 @@ describe('full-entry module', () => {
     });
 
     it('should validate controlled gate parameters', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       
       expect(() => {
         new FullEntry.ControlledUnitaryGate('', complex(0, 0), complex(0, 0));
@@ -434,7 +436,7 @@ describe('full-entry module', () => {
     });
 
     it('should test Q5mOperator functionality', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       
       // Create a Q5mOperator with matrix  
       const negI = complex(0, -1); // -i
@@ -446,7 +448,7 @@ describe('full-entry module', () => {
     });
 
     it('should test UnitaryGate static methods', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       
       // Test fromState with normalized amplitudes
       const alpha = complex(1, 0);
@@ -532,7 +534,7 @@ describe('full-entry module', () => {
     });
 
     it('should test gate parameter validation', () => {
-      const { complex } = require('@/math/complex');
+      const { complex } = complexModule;
       
       // Test PhaseGate with boundary angles
       const p0 = new FullEntry.PhaseGate(0);

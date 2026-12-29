@@ -357,7 +357,7 @@ describe('MeasureGates', () => {
       const state = QubitState.zero();
       
       // Spy on Q5mObserver.measure to ensure it's called
-      const measureSpy = jest.spyOn(Q5mObserver, 'measure');
+      const measureSpy = vi.spyOn(Q5mObserver, 'measure');
       
       mz.measure(state, 0);
       
@@ -371,7 +371,7 @@ describe('MeasureGates', () => {
       const state = QubitState.zero();
       
       // Spy on Q5mObserver.probabilities to ensure it's called
-      const probsSpy = jest.spyOn(Q5mObserver, 'probabilities');
+      const probsSpy = vi.spyOn(Q5mObserver, 'probabilities');
       
       mz.probabilities(state, 0);
       

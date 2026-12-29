@@ -227,7 +227,7 @@ dist/
 
 #### Development & Build Dependencies
 - **Build tools**: `esbuild`, `vite`, `typescript`, `rollup`
-- **Testing**: `jest`, `ts-jest`, `cypress`, `@types/jest`
+- **Testing**: `vitest`, `@vitest/coverage-v8`, `cypress`
 - **Code quality**: `eslint`, `prettier`, `husky`, `lint-staged`
 - **Documentation**: `typedoc` with custom configuration
 

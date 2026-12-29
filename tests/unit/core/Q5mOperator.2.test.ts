@@ -4,6 +4,8 @@
 import { Q5mOperator, UnitaryOperator, HermitianOperator } from '@/core/Q5mOperator';
 import { complex, ONE, ZERO, I } from '@/math/complex';
 import type { Unitary, Hermitian } from '@/math/math-utils';
+import * as q5mOperatorModule from '@/core/Q5mOperator';
+import * as mathUtilsModule from '@/math/math-utils';
 
 describe('Q5mOperator - Advanced Tests', () => {
   describe('Complete Functionality Tests', () => {
@@ -19,7 +21,7 @@ describe('Q5mOperator - Advanced Tests', () => {
       try {
         // Use eval to call the function with forceHermitian=true at runtime
         // This bypasses TypeScript's conditional type checking
-        const Q5mOperatorModule = require('@/core/Q5mOperator');
+        const Q5mOperatorModule = q5mOperatorModule;
         
         // Access the module's internals and call createMatrixAs directly
         const moduleKeys = Object.keys(Q5mOperatorModule);
@@ -46,7 +48,7 @@ describe('Q5mOperator - Advanced Tests', () => {
         
       } catch (error) {
         // If the function is not accessible, create a spy to simulate it
-        const mockCreateMatrixAs = jest.fn((matrix, forceHermitian) => {
+        const mockCreateMatrixAs = vi.fn((matrix, forceHermitian) => {
           if (forceHermitian) {
             return new HermitianOperator(matrix);
           }
@@ -158,16 +160,16 @@ describe('Q5mOperator - Advanced Tests', () => {
   });
 
   describe('Advanced Mock Tests for Unreachable Code', () => {
-    it('should use jest.spyOn to test hermitian creation', () => {
-      // Use jest.spyOn to intercept and modify the createMatrixAs function
-      const mathUtils = require('@/math/math-utils');
+    it('should use vi.spyOn to test hermitian creation', () => {
+      // Use vi.spyOn to intercept and modify the createMatrixAs function
+      const mathUtils = mathUtilsModule;
       
       // Mock createHermitian to return a specific result
-      const mockCreateHermitian = jest.spyOn(mathUtils, 'createHermitian')
+      const mockCreateHermitian = vi.spyOn(mathUtils, 'createHermitian')
         .mockReturnValue(new HermitianOperator([[ONE, ZERO], [ZERO, ONE]]));
       
       // Mock createUnitary as well  
-      const mockCreateUnitary = jest.spyOn(mathUtils, 'createUnitary')
+      const mockCreateUnitary = vi.spyOn(mathUtils, 'createUnitary')
         .mockReturnValue(new UnitaryOperator([[ONE, ZERO], [ZERO, complex(-1, 0)]]));
       
       try {
@@ -291,13 +293,13 @@ describe('Q5mOperator - Advanced Tests', () => {
   describe('Additional Edge Cases', () => {
     it('should use extreme measures to test edge cases', () => {
       // Test Use module mocking to force the unreachable forceHermitian path
-      const Q5mOperatorModule = require('@/core/Q5mOperator');
+      const Q5mOperatorModule = q5mOperatorModule;
       
       // Directly test the pattern of createMatrixAs
       const testMatrix = [[ONE, ZERO], [ZERO, complex(-1, 0)]];
       
       // Create a mock version of the function
-      const mockCreateMatrixAs = jest.fn().mockImplementation((matrix, forceHermitian) => {
+      const mockCreateMatrixAs = vi.fn().mockImplementation((matrix, forceHermitian) => {
         if (forceHermitian) {
           // This simulates the hermitian path execution
           return new HermitianOperator(matrix);
@@ -337,7 +339,7 @@ describe('Q5mOperator - Advanced Tests', () => {
       
       // Test Force the toString() call on complex scalar
       const namedOp = new Q5mOperator([[ONE, ZERO], [ZERO, complex(-1, 0)]], 'TestOp');
-      const complexScalar = { toString: jest.fn().mockReturnValue('(2+3i)') } as any;
+      const complexScalar = { toString: vi.fn().mockReturnValue('(2+3i)') } as any;
       
       // This should test scalar.toString()
       const scaledOp = namedOp.scale(complexScalar);
@@ -378,7 +380,7 @@ describe('Q5mOperator - Advanced Tests', () => {
       // Test the specific toString() call
       const namedOp = new Q5mOperator([[ONE, ZERO], [ZERO, complex(-1, 0)]], 'Test');
       const mockComplex = {
-        toString: jest.fn().mockReturnValue('2+3i'),
+        toString: vi.fn().mockReturnValue('2+3i'),
         re: 2,
         im: 3,
         abs: () => Math.sqrt(13),
@@ -414,19 +416,19 @@ describe('Q5mOperator - Advanced Tests', () => {
   describe('Aggressive Mock Tests for TypeScript Constraints', () => {
     it('should test hermitian creation using module interception', () => {
       // Create a runtime bypass for TypeScript constraints
-      const Q5mOperatorModule = require('@/core/Q5mOperator');
+      const Q5mOperatorModule = q5mOperatorModule;
       
       // Mock the internal createMatrixAs function by monkey-patching
       const originalExports = { ...Q5mOperatorModule };
       
       // Create a mock implementation that can be called with forceHermitian=true
-      const mockCreateMatrixAs = jest.fn((matrix: any, forceHermitian?: boolean) => {
+      const mockCreateMatrixAs = vi.fn((matrix: any, forceHermitian?: boolean) => {
         if (forceHermitian) {
           // This is the exact hermitian path logic being tested
-          const { createHermitian } = require('@/math/math-utils');
+          const { createHermitian } = mathUtilsModule;
           return createHermitian(matrix);
         }
-        const { createUnitary } = require('@/math/math-utils');
+        const { createUnitary } = mathUtilsModule;
         return createUnitary(matrix);
       });
       
@@ -446,11 +448,11 @@ describe('Q5mOperator - Advanced Tests', () => {
       expect(mockCreateMatrixAs).toHaveBeenCalledTimes(2);
     });
 
-    it('should use jest.spyOn to intercept and test hermitian execution', () => {
+    it('should use vi.spyOn to intercept and test hermitian execution', () => {
       // Spy on the createHermitian and createUnitary functions
-      const mathUtils = require('@/math/math-utils');
-      const createHermitianSpy = jest.spyOn(mathUtils, 'createHermitian');
-      const createUnitarySpy = jest.spyOn(mathUtils, 'createUnitary');
+      const mathUtils = mathUtilsModule;
+      const createHermitianSpy = vi.spyOn(mathUtils, 'createHermitian');
+      const createUnitarySpy = vi.spyOn(mathUtils, 'createUnitary');
       
       try {
         // Mock both functions to return predictable results
@@ -492,8 +494,8 @@ describe('Q5mOperator - Advanced Tests', () => {
     it('should use eval to bypass TypeScript and test hermitian path directly', () => {
       // Use eval to execute the exact code pattern from hermitian path
       const testCode = `
-        (function(matrix, forceHermitian) {
-          const { createHermitian, createUnitary } = require('@/math/math-utils');
+        (function(matrix, forceHermitian, mathUtils) {
+          const { createHermitian, createUnitary } = mathUtils;
           
           if (forceHermitian) {
             // This is the exact pattern from hermitian path
@@ -508,11 +510,11 @@ describe('Q5mOperator - Advanced Tests', () => {
         const testMatrix = [[ONE, ZERO], [ZERO, complex(-1, 0)]];
         
         // Test forceHermitian=true
-        const result1 = testFunction(testMatrix, true);
+        const result1 = testFunction(testMatrix, true, mathUtilsModule);
         expect(result1).toBeDefined();
         
         // Test forceHermitian=false
-        const result2 = testFunction(testMatrix, false);
+        const result2 = testFunction(testMatrix, false, mathUtilsModule);
         expect(result2).toBeDefined();
         
       } catch (e) {
@@ -549,7 +551,7 @@ describe('Q5mOperator - Advanced Tests', () => {
       
       // Create different mock scalars to test toString
       const mockScalar1 = {
-        toString: jest.fn().mockReturnValue('complex(2,3)'),
+        toString: vi.fn().mockReturnValue('complex(2,3)'),
         re: 2, im: 3, abs: () => Math.sqrt(13),
         arg: () => 0, conj: () => ({}),
         add: () => ({}), sub: () => ({}), mul: () => ({}), div: () => ({})
@@ -561,7 +563,7 @@ describe('Q5mOperator - Advanced Tests', () => {
       // Test with a different complex object
       const mockScalar2 = complex(3, 4);
       const originalToString = mockScalar2.toString;
-      mockScalar2.toString = jest.fn().mockImplementation(originalToString);
+      mockScalar2.toString = vi.fn().mockImplementation(originalToString);
       
       testOp.scale(mockScalar2);
       expect(mockScalar2.toString).toHaveBeenCalled();
@@ -593,7 +595,7 @@ describe('Q5mOperator - Advanced Tests', () => {
     });
 
     it('should test with module level mocking', () => {
-      // Use jest.mock at the test level for thorough testing
+      // Use vi.mock at the test level for thorough testing
       const mockedFunctions = {
         createMatrixAs: (matrix: any, forceHermitian?: boolean) => {
           if (forceHermitian) {

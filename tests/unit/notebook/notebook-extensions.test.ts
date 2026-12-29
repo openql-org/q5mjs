@@ -1,35 +1,40 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
 
-// Create mock functions
-const mockCircuitOutput = {
-  toHTML: () => '<div>Mock HTML</div>',
-  toSVG: () => '<svg>Mock SVG</svg>',
-  toLaTeX: () => '$$Mock LaTeX$$',
-  toMimeBundle: () => ({
-    'text/plain': 'Mock text',
-    'text/html': '<div>Mock HTML</div>',
-    'image/svg+xml': '<svg>Mock SVG</svg>',
-    'text/latex': '$$Mock LaTeX Circuit$$',
-  }),
-};
+// Mock functions, created before vi.mock runs (vi.mock calls are hoisted above the imports)
+const { mockCircuitOutput, mockStateOutput, mockRenderCircuit, mockRenderState, mockEnableNotebookMode } =
+  vi.hoisted(() => {
+    const mockCircuitOutput = {
+      toHTML: () => '<div>Mock HTML</div>',
+      toSVG: () => '<svg>Mock SVG</svg>',
+      toLaTeX: () => '$$Mock LaTeX$$',
+      toMimeBundle: () => ({
+        'text/plain': 'Mock text',
+        'text/html': '<div>Mock HTML</div>',
+        'image/svg+xml': '<svg>Mock SVG</svg>',
+        'text/latex': '$$Mock LaTeX Circuit$$',
+      }),
+    };
 
-const mockStateOutput = {
-  toHTML: () => '<div>Mock State HTML</div>',
-  toLaTeX: () => '$$Mock LaTeX$$',
-  toMimeBundle: () => ({
-    'text/plain': 'Mock state text',
-    'text/html': '<div>Mock State HTML</div>',
-    'text/latex': '$$Mock LaTeX$$',
-  }),
-};
+    const mockStateOutput = {
+      toHTML: () => '<div>Mock State HTML</div>',
+      toLaTeX: () => '$$Mock LaTeX$$',
+      toMimeBundle: () => ({
+        'text/plain': 'Mock state text',
+        'text/html': '<div>Mock State HTML</div>',
+        'text/latex': '$$Mock LaTeX$$',
+      }),
+    };
 
-const mockRenderCircuit = jest.fn(() => mockCircuitOutput);
-const mockRenderState = jest.fn(() => mockStateOutput);
-const mockEnableNotebookMode = jest.fn();
+    const mockRenderCircuit = vi.fn(() => mockCircuitOutput);
+    const mockRenderState = vi.fn(() => mockStateOutput);
+    const mockEnableNotebookMode = vi.fn();
+
+    return { mockCircuitOutput, mockStateOutput, mockRenderCircuit, mockRenderState, mockEnableNotebookMode };
+  });
 
 // Mock modules before any imports
-jest.mock('../../../src/notebook/NotebookRenderer', () => ({
+vi.mock('../../../src/notebook/NotebookRenderer', () => ({
   NotebookRenderer: {
     enableNotebookMode: mockEnableNotebookMode,
     renderCircuit: mockRenderCircuit,
@@ -37,14 +42,14 @@ jest.mock('../../../src/notebook/NotebookRenderer', () => ({
   },
 }));
 
-jest.mock('../../../src/visualization/CircuitRenderer', () => ({
+vi.mock('../../../src/visualization/CircuitRenderer', () => ({
   CircuitRenderer: {
-    exportLaTeX: jest.fn(() => 'Mock LaTeX Circuit'),
+    exportLaTeX: vi.fn(() => 'Mock LaTeX Circuit'),
   },
 }));
 
-jest.mock('../../../src/converters/openqasm', () => ({
-  exportToOpenQASM: jest.fn(() => 'OPENQASM 2.0;\nqreg q[2];'),
+vi.mock('../../../src/converters/openqasm', () => ({
+  exportToOpenQASM: vi.fn(() => 'OPENQASM 2.0;\nqreg q[2];'),
 }));
 
 // Now import the modules - after mocks are set up
@@ -56,6 +61,8 @@ import {
 import { Circuit } from '@/core/Circuit';
 import { QubitState } from '@/core/QubitState';
 import { NotebookRenderer } from '@/notebook/NotebookRenderer';
+import { CircuitRenderer } from '../../../src/visualization/CircuitRenderer';
+import { exportToOpenQASM } from '../../../src/converters/openqasm';
 
 describe('Notebook Extensions', () => {
   beforeEach(() => {
@@ -74,19 +81,15 @@ describe('Notebook Extensions', () => {
     delete (QubitState.prototype as any)._repr_mimebundle_;
     delete (QubitState.prototype as any).toNotebook;
 
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Reset mock implementations
     mockRenderCircuit.mockReturnValue(mockCircuitOutput);
     mockRenderState.mockReturnValue(mockStateOutput);
     
-    // Re-import the mocked modules to ensure fresh references
-    const { CircuitRenderer } = require('../../../src/visualization/CircuitRenderer');
-    const { exportToOpenQASM } = require('../../../src/converters/openqasm');
-    
     // Ensure the mocks are properly set up
-    (CircuitRenderer.exportLaTeX as jest.Mock).mockReturnValue('Mock LaTeX Circuit');
-    (exportToOpenQASM as jest.Mock).mockReturnValue('OPENQASM 2.0;\nqreg q[2];');
+    vi.mocked(CircuitRenderer.exportLaTeX).mockReturnValue('Mock LaTeX Circuit');
+    vi.mocked(exportToOpenQASM).mockReturnValue('OPENQASM 2.0;\nqreg q[2];');
   });
 
   describe('extendCircuitForNotebook', () => {
@@ -104,7 +107,7 @@ describe('Notebook Extensions', () => {
 
     it('should not overwrite existing methods', () => {
       // Add a custom method first
-      const customMethod = jest.fn().mockReturnValue('custom');
+      const customMethod = vi.fn().mockReturnValue('custom');
       (Circuit.prototype as any)._repr_html_ = customMethod;
 
       extendCircuitForNotebook(Circuit);
@@ -113,7 +116,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite _repr_latex_ if it already exists', () => {
-      const customLatex = jest.fn().mockReturnValue('custom latex');
+      const customLatex = vi.fn().mockReturnValue('custom latex');
       (Circuit.prototype as any)._repr_latex_ = customLatex;
 
       extendCircuitForNotebook(Circuit);
@@ -122,7 +125,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite _repr_mimebundle_ if it already exists', () => {
-      const customBundle = jest.fn().mockReturnValue({ 'text/plain': 'custom' });
+      const customBundle = vi.fn().mockReturnValue({ 'text/plain': 'custom' });
       (Circuit.prototype as any)._repr_mimebundle_ = customBundle;
 
       extendCircuitForNotebook(Circuit);
@@ -131,7 +134,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite toNotebook if it already exists', () => {
-      const customNotebook = jest.fn().mockReturnValue('custom notebook');
+      const customNotebook = vi.fn().mockReturnValue('custom notebook');
       (Circuit.prototype as any).toNotebook = customNotebook;
 
       extendCircuitForNotebook(Circuit);
@@ -140,7 +143,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite toOpenQASM if it already exists', () => {
-      const customQASM = jest.fn().mockReturnValue('custom qasm');
+      const customQASM = vi.fn().mockReturnValue('custom qasm');
       (Circuit.prototype as any).toOpenQASM = customQASM;
 
       extendCircuitForNotebook(Circuit);
@@ -289,7 +292,7 @@ describe('Notebook Extensions', () => {
 
     it('should not overwrite existing methods', () => {
       // Add a custom method first
-      const customMethod = jest.fn().mockReturnValue('custom');
+      const customMethod = vi.fn().mockReturnValue('custom');
       (QubitState.prototype as any)._repr_html_ = customMethod;
 
       extendQubitStateForNotebook(QubitState);
@@ -298,7 +301,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite _repr_latex_ if it already exists', () => {
-      const customLatex = jest.fn().mockReturnValue('custom latex');
+      const customLatex = vi.fn().mockReturnValue('custom latex');
       (QubitState.prototype as any)._repr_latex_ = customLatex;
 
       extendQubitStateForNotebook(QubitState);
@@ -307,7 +310,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite _repr_json_ if it already exists', () => {
-      const customJson = jest.fn().mockReturnValue({ custom: 'json' });
+      const customJson = vi.fn().mockReturnValue({ custom: 'json' });
       (QubitState.prototype as any)._repr_json_ = customJson;
 
       extendQubitStateForNotebook(QubitState);
@@ -316,7 +319,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite _repr_mimebundle_ if it already exists', () => {
-      const customBundle = jest.fn().mockReturnValue({ 'text/plain': 'custom' });
+      const customBundle = vi.fn().mockReturnValue({ 'text/plain': 'custom' });
       (QubitState.prototype as any)._repr_mimebundle_ = customBundle;
 
       extendQubitStateForNotebook(QubitState);
@@ -325,7 +328,7 @@ describe('Notebook Extensions', () => {
     });
 
     it('should not overwrite toNotebook if it already exists', () => {
-      const customNotebook = jest.fn().mockReturnValue('custom notebook');
+      const customNotebook = vi.fn().mockReturnValue('custom notebook');
       (QubitState.prototype as any).toNotebook = customNotebook;
 
       extendQubitStateForNotebook(QubitState);
@@ -404,7 +407,7 @@ describe('Notebook Extensions', () => {
 
   describe('enableNotebookMode', () => {
     it('should initialize extensions and enable notebook mode', () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       
       enableNotebookMode();
       

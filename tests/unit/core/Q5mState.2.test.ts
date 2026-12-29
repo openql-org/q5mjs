@@ -83,7 +83,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateUnknown(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const amp = state.amplitude(0);
       
@@ -163,7 +163,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       (state as any).stateVector = null;
       (state as any).rep = RepType.DENSE;
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       const usage = state.memoryUsage();
       
       expect(consoleSpy).toHaveBeenCalledWith(
@@ -200,7 +200,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateUnknown(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const usage = state.memoryUsage();
       
@@ -284,7 +284,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       ];
       
       const mockOperator = {
-        analyzeStructure: jest.fn().mockReturnValue({
+        analyzeStructure: vi.fn().mockReturnValue({
           isSparse: false,
           hasBlockStructure: false
         })
@@ -320,7 +320,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateGetRepUnknown(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       // This should test unknown representation in amplitude method
       const amp = state.amplitude(0);
@@ -391,7 +391,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateSparseMemory(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const usage = state.memoryUsage();
       
@@ -509,7 +509,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateOptimizationStatements(1);
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation();
       
       const results = state.testSpecificOptimizationStatements();
       
@@ -636,7 +636,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       }
       
       const state = new TestStateSparseMemoryPrecise(1);
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       // This should hit the sparse amplitudes warning
       const usage = state.memoryUsage();
@@ -1046,7 +1046,7 @@ describe('Q5mState - Additional Tests Tests', () => {
             [complex(0, 0), complex(1, 0)]
           ];
           
-          const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+          const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
           
           // This should execute warn and return applyUnitaryDense
           const result = this.testApplyBlockStructuredGate(matrix2x2);
@@ -1082,7 +1082,7 @@ describe('Q5mState - Additional Tests Tests', () => {
         public forceSelectRepTypeCSR() {
           // Force large system CSR efficiency check
           const originalShouldUse = this.shouldUseCSRRepresentation;
-          (this as any).shouldUseCSRRepresentation = jest.fn().mockReturnValue(true);
+          (this as any).shouldUseCSRRepresentation = vi.fn().mockReturnValue(true);
           
           const result = this.testSelectRepType(20000, 100); // Very large with low count
           
@@ -1108,7 +1108,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       (state as any).rep = RepType.SPARSE;
       (state as any).sparseAmplitudes = null;
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       const usage1 = state.memoryUsage();
       
       expect(consoleSpy).toHaveBeenCalledWith(
@@ -1246,7 +1246,7 @@ describe('Q5mState - Additional Tests Tests', () => {
           
           // Test unknown representation in applyUnitaryOptimized
           (this as any).rep = 'UNKNOWN_REP_FOR_APPLY';
-          const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+          const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
           
           const result2 = this.testApplyUnitaryOptimized(matrix);
           
@@ -1594,7 +1594,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       const state = new CompleteTestsState(2);
       
       // Mock console.warn to catch the warning
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       
       // Set an unknown representation type to test default case
       state.setInternalState('UNKNOWN_REP' as any);
@@ -1658,7 +1658,7 @@ describe('Q5mState - Additional Tests Tests', () => {
       const state = new CompleteTestsState(2);
       
       // Test memory calculation with null stateVector in DENSE mode
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       
       state.setInternalState(RepType.DENSE, null);
       const memoryUsage = state.testMemoryUsage();

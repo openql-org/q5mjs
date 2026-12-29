@@ -9,7 +9,7 @@ on:
     types: [ published ]
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   CORE_BUNDLE_LIMIT: '65KB'
   FULL_BUNDLE_LIMIT: '195KB'
   COVERAGE_THRESHOLD: '85'
@@ -48,20 +48,20 @@ jobs:
       - name: TypeScript type checking
         run: npm run typecheck
 
-  # Multi-platform testing
+  # Multi-platform testing (vitest needs Node.js 22.12 or later)
   test:
     name: Tests
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node-version: ['18', '20']
+        node-version: ['22', '24']
         exclude:
-          # Reduce matrix size - only test latest Node on Windows/macOS
+          # Reduce matrix size - only test one Node.js version on Windows/macOS
           - os: windows-latest
-            node-version: '18'
+            node-version: '24'
           - os: macos-latest
-            node-version: '18'
+            node-version: '24'
     
     steps:
       - name: Checkout code
@@ -87,6 +87,38 @@ jobs:
 
       - name: Load the built package with import and require
         run: npm run test:package
+
+  # The package supports Node.js 18 and 20: load the built package with them
+  package:
+    name: Package (Node.js ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '20']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22 for the build
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Load the built package with import and require
+        run: node scripts/test-package.mjs
 
   # E2E Testing
   e2e-tests:

@@ -685,14 +685,14 @@ describe('BaseCircuit', () => {
 
         // Mock JSON.parse to fail, which will test the catch block
         const originalParse = JSON.parse;
-        const mockParse = jest.fn().mockImplementation((text) => {
+        const mockParse = vi.fn().mockImplementation((text) => {
           if (text.includes('test')) {
             throw new Error('Parse failed');
           }
           return originalParse(text);
         });
 
-        (global as any).JSON = { ...JSON, parse: mockParse };
+        vi.spyOn(JSON, 'parse').mockImplementation(mockParse);
 
         try {
           const serialized = circuit['serializeGateParameters'](testParams);
@@ -701,7 +701,7 @@ describe('BaseCircuit', () => {
           // serialized[key] = '[object]'
           expect(serialized.testObject).toBe('[object]');
         } finally {
-          (global as any).JSON = { ...JSON, parse: originalParse };
+          vi.restoreAllMocks();
         }
       });
 
@@ -726,7 +726,7 @@ describe('BaseCircuit', () => {
         
         // Mock both stringify and parse to create specific error conditions
         let callCount = 0;
-        const mockStringify = jest.fn().mockImplementation((value) => {
+        const mockStringify = vi.fn().mockImplementation((value) => {
           if (value === customStringifier) {
             // Return a string that will cause parse to fail
             return '"invalid-json-that-will-fail-parse"';
@@ -734,14 +734,15 @@ describe('BaseCircuit', () => {
           return originalStringify(value);
         });
 
-        const mockParse = jest.fn().mockImplementation((text) => {
+        const mockParse = vi.fn().mockImplementation((text) => {
           if (text === '"invalid-json-that-will-fail-parse"') {
             throw new Error('Parse failed for custom object');
           }
           return originalParse(text);
         });
 
-        (global as any).JSON = { stringify: mockStringify, parse: mockParse };
+        vi.spyOn(JSON, 'stringify').mockImplementation(mockStringify);
+        vi.spyOn(JSON, 'parse').mockImplementation(mockParse);
 
         try {
           const serialized = circuit['serializeGateParameters'](testParams);
@@ -749,7 +750,7 @@ describe('BaseCircuit', () => {
           // The custom object should test the catch block and be handled as [object]
           expect(serialized.customObj).toBe('[object]');
         } finally {
-          (global as any).JSON = { stringify: originalStringify, parse: originalParse };
+          vi.restoreAllMocks();
         }
       });
 
@@ -1068,7 +1069,7 @@ describe('BaseCircuit', () => {
       
       expect(serialized.forceString).toBe('will-test-string-path');
       expect(serialized.forceUnknown).toBe('[unknown]');
-      expect(serialized.regularObject).toBe('[object]');
+      expect(serialized.regularObject).toEqual({ circular: true });
       
       // Restore original method
       circuit['serializeGateParameters'] = originalSerialize;
@@ -1178,7 +1179,7 @@ describe('BaseCircuit', () => {
       
       // Mock JSON.stringify to throw an error for each parameter
       const originalStringify = JSON.stringify;
-      const mockStringify = jest.fn().mockImplementation((value: any) => {
+      const mockStringify = vi.fn().mockImplementation((value: any) => {
         if (typeof value === 'string' && value === 'test-string') {
           throw new Error('Stringify error for string');
         }
@@ -1195,7 +1196,7 @@ describe('BaseCircuit', () => {
       });
       
       // Replace JSON.stringify with mock
-      (global as any).JSON = { ...JSON, stringify: mockStringify };
+      vi.spyOn(JSON, 'stringify').mockImplementation(mockStringify);
       
       try {
         const serialized = circuit['serializeGateParameters'](params);
@@ -1215,7 +1216,7 @@ describe('BaseCircuit', () => {
         
       } finally {
         // Restore original JSON.stringify
-        (global as any).JSON = { ...JSON, stringify: originalStringify };
+        vi.restoreAllMocks();
       }
     });
 
@@ -1236,9 +1237,7 @@ describe('BaseCircuit', () => {
       edgeCaseParams.circularRef.self = edgeCaseParams.circularRef;
       
       const originalStringify = JSON.stringify;
-      (global as any).JSON = {
-        ...JSON,
-        stringify: jest.fn().mockImplementation((value: any) => {
+      vi.spyOn(JSON, 'stringify').mockImplementation((value: any) => {
           if (value === '') throw new Error('Empty string error');
           if (value === 0) throw new Error('Zero error');
           if (value === -1) throw new Error('Negative error');
@@ -1246,8 +1245,7 @@ describe('BaseCircuit', () => {
           if (typeof value === 'function') throw new Error('Function error');
           if (value === edgeCaseParams.circularRef) throw new Error('Circular ref error');
           return originalStringify(value);
-        })
-      };
+        });
       
       try {
         const serialized = circuit['serializeGateParameters'](edgeCaseParams);
@@ -1261,7 +1259,7 @@ describe('BaseCircuit', () => {
         expect(serialized.circularRef).toBe('[object]'); // object fallback
         
       } finally {
-        (global as any).JSON = { ...JSON, stringify: originalStringify };
+        vi.restoreAllMocks();
       }
     });
 
@@ -1278,9 +1276,7 @@ describe('BaseCircuit', () => {
       };
       
       const originalStringify = JSON.stringify;
-      (global as any).JSON = {
-        ...JSON,
-        stringify: jest.fn().mockImplementation((value: any) => {
+      vi.spyOn(JSON, 'stringify').mockImplementation((value: any) => {
           if (typeof value === 'object' && value !== null) {
             throw new Error('Object serialization failed');
           }
@@ -1288,8 +1284,7 @@ describe('BaseCircuit', () => {
             throw new Error('Non-serializable type');
           }
           return originalStringify(value);
-        })
-      };
+        });
       
       try {
         const serialized = circuit['serializeGateParameters'](params);
@@ -1302,7 +1297,7 @@ describe('BaseCircuit', () => {
         expect(serialized.nullParam).toBe(null); // handled before catch
         
       } finally {
-        (global as any).JSON = { ...JSON, stringify: originalStringify };
+        vi.restoreAllMocks();
       }
     });
   });

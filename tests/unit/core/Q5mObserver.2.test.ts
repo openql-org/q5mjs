@@ -5,6 +5,7 @@ import { Q5mObserver } from '@/core/Q5mObserver';
 import { QubitState } from '@/core/QubitState';
 import { complex } from '@/math/complex';
 import { createHermitian } from '@/math/hermitian';
+import * as q5mObserverModule from '@/core/Q5mObserver';
 
 describe('Q5mObserver - Advanced Tests', () => {
   describe('Missing Function Tests - Complete Test Suite', () => {
@@ -912,7 +913,7 @@ describe('Q5mObserver - Advanced Tests', () => {
     describe('Exported Results functions tests', () => {
       it('should test isMeasurementResult function', () => {
         // Import the function from Q5mObserver exports
-        const { isMeasurementResult } = require('@/core/Q5mObserver');
+        const { isMeasurementResult } = q5mObserverModule;
         
         const validResult = {
           measureIndex: 0,
@@ -928,7 +929,7 @@ describe('Q5mObserver - Advanced Tests', () => {
       });
 
       it('should test isProbability function', () => {
-        const { isProbability } = require('@/core/Q5mObserver');
+        const { isProbability } = q5mObserverModule;
         
         expect(isProbability(0.5)).toBe(true);
         expect(isProbability(0.0)).toBe(true);
@@ -939,7 +940,7 @@ describe('Q5mObserver - Advanced Tests', () => {
       });
 
       it('should test isZeroOne function', () => {
-        const { isZeroOne } = require('@/core/Q5mObserver');
+        const { isZeroOne } = q5mObserverModule;
         
         expect(isZeroOne(0)).toBe(true);
         expect(isZeroOne(1)).toBe(true);
