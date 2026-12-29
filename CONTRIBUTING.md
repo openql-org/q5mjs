@@ -42,7 +42,7 @@ The tests run on vitest; `npm run test:watch` reruns them on changes, and
 
 `.github/workflows/ci.yml` runs these checks on pushes to `main`, `develop/**`
 and `feature/**` and on pull requests to `main` and `develop/**`: the tests on
-Ubuntu with Node.js 22 and 24 and on Windows and macOS with Node.js 22, the
+Ubuntu with Node.js 22 and 24 and on Windows with Node.js 22, the
 built package loaded with Node.js 18 and 20, the end-to-end tests, the bundle
 sizes, coverage and `npm audit`.
 

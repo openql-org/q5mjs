@@ -156,7 +156,7 @@ Provide a production-ready, type-safe quantum computing simulation library for J
 - ✅ **Jest**: Unit and integration testing with TypeScript support
 - ✅ **Cypress**: End-to-end testing across all supported frameworks
 - ✅ **GitHub Actions**: Automated CI/CD with multi-platform testing
-- ✅ **Cross-platform testing**: Ubuntu, Windows, macOS validation
+- ✅ **Cross-platform testing**: Ubuntu and Windows validation
 - ✅ **Multi-Node version**: Node.js 18, 20, 22 compatibility testing
 
 ### Build System & Distribution
@@ -269,7 +269,7 @@ npx ts-node examples/*.ts    # Run example scripts
 
 #### Automated Quality Gates
 1. **Code quality**: ESLint strict mode, Prettier formatting, TypeScript strict checks
-2. **Multi-platform testing**: Ubuntu, Windows, macOS across Node.js 18, 20, 22
+2. **Multi-platform testing**: Ubuntu and Windows with Node.js 22 and 24; the built package with Node.js 18 and 20
 3. **Performance monitoring**: Bundle size limits (Core: 45KB, Full: 95KB)
 4. **Coverage enforcement**: 90% minimum threshold with regression prevention
 5. **Security scanning**: npm audit, dependency vulnerability checks
