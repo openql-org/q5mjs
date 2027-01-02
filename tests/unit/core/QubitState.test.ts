@@ -597,7 +597,7 @@ describe('QubitState', () => {
       stateObj.rep = RepType.CSR;
       
       // Mock getCSRAmplitude method to test the CSR path in amplitude()
-      stateObj.getCSRAmplitude = jest.fn(() => complex(0.5, 0));
+      stateObj.getCSRAmplitude = vi.fn(() => complex(0.5, 0));
       const result = state.amplitude(0);
       expect(stateObj.getCSRAmplitude).toHaveBeenCalledWith(0);
       expect(result).toEqual(complex(0.5, 0));

@@ -495,12 +495,12 @@ describe('StateRenderer', () => {
       const emptyAmplitudes: any[] = [];
       
       // Mock getAmplitudes to return empty array
-      jest.spyOn(StateRenderer, 'getAmplitudes').mockReturnValueOnce(emptyAmplitudes);
+      vi.spyOn(StateRenderer, 'getAmplitudes').mockReturnValueOnce(emptyAmplitudes);
       
       const result = StateRenderer.renderStateVector(state);
       expect(result).toContain('|0⟩ (zero state)');
       
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     // Test empty amplitudes in renderProbabilityTable
@@ -508,12 +508,12 @@ describe('StateRenderer', () => {
       const state = new QubitState(1);
       
       // Mock getAmplitudes to return empty array for onlyNonZero scenario
-      jest.spyOn(StateRenderer, 'getAmplitudes').mockReturnValueOnce([]);
+      vi.spyOn(StateRenderer, 'getAmplitudes').mockReturnValueOnce([]);
       
       const result = StateRenderer.renderProbabilityTable(state);
       expect(result).toBe('No non-zero amplitudes');
       
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     // Test amplitude sign handling
@@ -663,7 +663,7 @@ describe('StateRenderer', () => {
       const state = new QubitState(1);
       
       // Mock getProbabilityHistogram to return empty probabilities
-      jest.spyOn(StateRenderer, 'getProbabilityHistogram').mockReturnValueOnce({
+      vi.spyOn(StateRenderer, 'getProbabilityHistogram').mockReturnValueOnce({
         labels: [],
         probabilities: [],
         maxProbability: 0
@@ -672,7 +672,7 @@ describe('StateRenderer', () => {
       const result = StateRenderer.renderBarChart(state);
       expect(result).toBe('No non-zero probabilities to display');
       
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     // Test different qubit counts in compareStates

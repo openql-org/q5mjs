@@ -20,6 +20,7 @@ import {
   type GroverOracle
 } from '@/algorithms/grover';
 import { Circuit } from '@/core/Circuit';
+import * as circuitModule from '@/core/Circuit';
 
 describe('Grover Algorithm', () => {
   describe('groverSearch', () => {
@@ -508,7 +509,7 @@ describe('Grover Algorithm', () => {
       const prep = createUniformSuperposition(3);
       expect(prep).toBeInstanceOf(Function);
       
-      const { Circuit } = require('@/core/Circuit');
+      const { Circuit } = circuitModule;
       const testCircuit = new Circuit(3);
       prep(testCircuit);
       

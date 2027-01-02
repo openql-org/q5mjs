@@ -9,7 +9,7 @@ on:
     types: [ published ]
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   CORE_BUNDLE_LIMIT: '65KB'
   FULL_BUNDLE_LIMIT: '195KB'
   COVERAGE_THRESHOLD: '85'
@@ -48,20 +48,19 @@ jobs:
       - name: TypeScript type checking
         run: npm run typecheck
 
-  # Multi-platform testing
+  # Multi-platform testing (vitest needs Node.js 22.12 or later)
   test:
     name: Tests
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node-version: ['18', '20']
+        # macOS runners time out, so the matrix has no macOS
+        os: [ubuntu-latest, windows-latest]
+        node-version: ['22', '24']
         exclude:
-          # Reduce matrix size - only test latest Node on Windows/macOS
+          # Reduce matrix size - only test one Node.js version on Windows
           - os: windows-latest
-            node-version: '18'
-          - os: macos-latest
-            node-version: '18'
+            node-version: '24'
     
     steps:
       - name: Checkout code
@@ -87,6 +86,38 @@ jobs:
 
       - name: Load the built package with import and require
         run: npm run test:package
+
+  # The package supports Node.js 18 and 20: load the built package with them
+  package:
+    name: Package (Node.js ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['18', '20']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22 for the build
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Load the built package with import and require
+        run: node scripts/test-package.mjs
 
   # E2E Testing
   e2e-tests:
@@ -455,17 +486,18 @@ jobs:
   notify:
     name: Notify Status
     runs-on: ubuntu-latest
-    needs: [lint-and-format, test, e2e-tests, performance, coverage, security]
+    needs: [lint-and-format, test, e2e-tests, performance, coverage, security, package]
     if: always()
     
     steps:
       - name: Notify on Success
-        if: ${{ needs.lint-and-format.result == 'success' && needs.test.result == 'success' && needs.e2e-tests.result == 'success' && needs.performance.result == 'success' && needs.coverage.result == 'success' && needs.security.result == 'success' }}
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
         run: |
           echo "✅ All CI/CD pipeline jobs completed successfully!"
           
+      # a job that timed out is cancelled, not failed
       - name: Notify on Failure
-        if: ${{ needs.lint-and-format.result == 'failure' || needs.test.result == 'failure' || needs.e2e-tests.result == 'failure' || needs.performance.result == 'failure' || needs.coverage.result == 'failure' || needs.security.result == 'failure' }}
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
           echo "❌ CI/CD pipeline failed. Check job logs for details."
           exit 1

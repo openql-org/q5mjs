@@ -5,6 +5,7 @@ import { QubitState, Qubit, isQubitState } from '@/core/QubitState';
 import { RepType } from '@/core/Q5mState';
 import { Circuit } from '@/core/Circuit';
 import { complex, ZERO, ONE } from '@/math/complex';
+import * as qubitStateModule from '@/core/QubitState';
 
 // Focus on comprehensive testing of additional functionality
 describe('QubitState - Advanced Tests', () => {
@@ -244,7 +245,7 @@ describe('QubitState - Advanced Tests', () => {
         (state as any).rep = 'SPARSE';  // Use invalid string
         
         // Should warn and handle as DENSE
-        const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+        const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
         (state as any).setAmplitude(0, complex(1, 0));
         expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown representation type'));
         consoleSpy.mockRestore();
@@ -257,7 +258,7 @@ describe('QubitState - Advanced Tests', () => {
         (state as any).rep = 'UNKNOWN_REP';
         
         // Should warn and handle as DENSE
-        const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+        const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
         (state as any).setAmplitude(0, complex(1, 0));
         expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown representation type'));
         consoleSpy.mockRestore();
@@ -378,7 +379,7 @@ describe('QubitState - Advanced Tests', () => {
     });
     
     it('should handle Qubit.setAmplitude out of bounds', () => {
-      const { Qubit } = require('@/core/QubitState');
+      const { Qubit } = qubitStateModule;
       const qubit = new Qubit(2, [complex(1, 0), complex(0, 0)]);
       
       // This should not throw, just silently ignore
@@ -708,7 +709,7 @@ describe('QubitState - Advanced Tests', () => {
         const state = new QubitState(1);
         
         // Mock getRepState to return an object with invalid rep type that bypasses the Q5mState default case
-        const mockGetRepState = jest.spyOn(state as any, 'getRepState').mockReturnValue({
+        const mockGetRepState = vi.spyOn(state as any, 'getRepState').mockReturnValue({
           rep: 999 as any, // Invalid RepType that will test QubitState's switch default case
           stateVector: undefined,
           sparseAmplitudes: undefined,
@@ -1008,7 +1009,7 @@ describe('QubitState - Advanced Tests', () => {
 
     it('should ensure all Qubit class methods are tested', () => {
       // Import and test Qubit class directly
-      const { Qubit } = require('@/core/QubitState');
+      const { Qubit } = qubitStateModule;
       
       // Create a Qubit instance and test all methods
       const qubit = new Qubit(2, [complex(1, 0), complex(0, 0)]);
@@ -1450,7 +1451,7 @@ describe('QubitState - Advanced Tests', () => {
         mockStateVector[0] = complex(1, 0); // Defined
         // mockStateVector[1] is undefined
         
-        const mockGetRepState = jest.spyOn(state as any, 'getRepState').mockReturnValue({
+        const mockGetRepState = vi.spyOn(state as any, 'getRepState').mockReturnValue({
           rep: RepType.DENSE,
           stateVector: mockStateVector,
           sparseAmplitudes: undefined,

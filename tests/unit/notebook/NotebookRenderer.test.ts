@@ -93,12 +93,12 @@ describe('NotebookRenderer', () => {
   describe('enableNotebookMode', () => {
     beforeEach(() => {
       // Mock console methods to avoid log output during tests
-      jest.spyOn(console, 'warn').mockImplementation();
-      jest.spyOn(console, 'info').mockImplementation();
+      vi.spyOn(console, 'warn').mockImplementation();
+      vi.spyOn(console, 'info').mockImplementation();
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('should warn when not in Jupyter environment', () => {

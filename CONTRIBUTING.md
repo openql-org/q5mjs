@@ -9,8 +9,9 @@ Everyone taking part in the project follows the
 
 ## Setup
 
-q5m.js needs Node.js 18 or later and npm. Fork the repository on GitHub, clone
-your fork and install the dependencies from the lockfile:
+The published package runs on Node.js 18 or later. Development needs Node.js
+22.12 or later (for vitest) and npm. Fork the repository on GitHub, clone your
+fork and install the dependencies from the lockfile:
 
 ```sh
 git clone https://github.com/<your-account>/q5mjs.git
@@ -29,19 +30,21 @@ node scripts/authors.mjs                # every commit author is in .mailmap
 npm run format:check                    # Prettier, no differences
 npm run typecheck                       # tsc --noEmit, no errors
 npm run lint                            # ESLint, no errors
-npm test                                # unit tests
+npm test                                # unit tests (vitest)
 npm run test:integration                # integration tests
 npm run build && npm run test:package   # the built package loads with import and require()
 ```
 
 `npm run format` and `npm run lint:fix` fix most formatting and lint problems.
-The end-to-end tests (`npm run test:e2e:headless`) run Cypress, which needs
-Node.js 22 or later.
+The tests run on vitest; `npm run test:watch` reruns them on changes, and
+`npm run test:coverage` measures coverage. The end-to-end tests
+(`npm run test:e2e:headless`) run Cypress.
 
 `.github/workflows/ci.yml` runs these checks on pushes to `main`, `develop/**`
 and `feature/**` and on pull requests to `main` and `develop/**`: the tests on
-Ubuntu with Node.js 18 and 20 and on Windows and macOS with Node.js 20, the
-end-to-end tests, the bundle sizes, coverage and `npm audit`.
+Ubuntu with Node.js 22 and 24 and on Windows with Node.js 22, the
+built package loaded with Node.js 18 and 20, the end-to-end tests, the bundle
+sizes, coverage and `npm audit`.
 
 ## Tests
 

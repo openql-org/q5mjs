@@ -17,6 +17,7 @@ import {
 } from '@/core/OneQubitGates';
 import { QubitState } from '@/core/QubitState';
 import { complex, ONE, ZERO } from '@/math/complex';
+import * as oneQubitGatesModule from '@/core/OneQubitGates';
 
 describe('OneQubitGates', () => {
   describe('HadamardGate', () => {
@@ -806,7 +807,7 @@ describe('OneQubitGates', () => {
     
     describe('Exported Gate Instances', () => {
       it('should test all exported gate instances', () => {
-        const { H, X, Y, Z, S, T, Identity } = require('@/core/OneQubitGates');
+        const { H, X, Y, Z, S, T, Identity } = oneQubitGatesModule;
         
         // Test Hadamard instance
         expect(H.name).toBe('H');
@@ -838,7 +839,7 @@ describe('OneQubitGates', () => {
       });
 
       it('should verify exported instances work on quantum states', () => {
-        const { H, X, Y, Z, S, T, Identity } = require('@/core/OneQubitGates');
+        const { H, X, Y, Z, S, T, Identity } = oneQubitGatesModule;
         const state = QubitState.zero();
         
         // Test that all instances can be applied to states
@@ -867,7 +868,7 @@ describe('OneQubitGates', () => {
 
     describe('Exported Factory Functions', () => {
       it('should test all exported factory functions', () => {
-        const { PH, RX, RY, RZ } = require('@/core/OneQubitGates');
+        const { PH, RX, RY, RZ } = oneQubitGatesModule;
         
         // Test Phase gate factory
         const phaseGate = PH(Math.PI / 3);
@@ -891,7 +892,7 @@ describe('OneQubitGates', () => {
       });
 
       it('should verify factory functions create working gates', () => {
-        const { PH, RX, RY, RZ } = require('@/core/OneQubitGates');
+        const { PH, RX, RY, RZ } = oneQubitGatesModule;
         const state = QubitState.zero();
         
         // Test that all factory-created gates work
@@ -909,7 +910,7 @@ describe('OneQubitGates', () => {
       });
 
       it('should test factory functions with various parameters', () => {
-        const { PH, RX, RY, RZ } = require('@/core/OneQubitGates');
+        const { PH, RX, RY, RZ } = oneQubitGatesModule;
         
         // Test with different angles to ensure full testing
         const angles = [0, Math.PI / 6, Math.PI / 4, Math.PI / 2, Math.PI, 2 * Math.PI];

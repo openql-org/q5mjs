@@ -10,8 +10,8 @@
  * @packageDocumentation
  */
 
-import type { Circuit } from '../core/Circuit';
-import type { QubitState } from '../core/QubitState';
+import { Circuit } from '../core/Circuit';
+import { QubitState } from '../core/QubitState';
 import { NotebookRenderer } from './NotebookRenderer';
 import { CircuitRenderer } from '../visualization/CircuitRenderer';
 import { exportToOpenQASM, type OpenQASMExportOptions } from '../converters/openqasm';
@@ -150,21 +150,8 @@ function extendQubitStateForNotebook(QubitStateClass: any): void {
  */
 function enableNotebookMode(): void {
   NotebookRenderer.enableNotebookMode();
-
-  // Lazy load to avoid circular dependencies and extend prototypes
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
-    const { Circuit } = require('../core/Circuit');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
-    const { QubitState } = require('../core/QubitState');
-
-    extendCircuitForNotebook(Circuit);
-    extendQubitStateForNotebook(QubitState);
-  } catch (error) {
-    /* istanbul ignore next */
-
-    console.warn('Failed to load notebook extensions:', error);
-  }
+  extendCircuitForNotebook(Circuit);
+  extendQubitStateForNotebook(QubitState);
 }
 
 export { extendCircuitForNotebook, extendQubitStateForNotebook, enableNotebookMode };
