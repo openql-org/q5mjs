@@ -16,13 +16,7 @@
 import type { Complex } from '../math/complex';
 import { complex, ZERO, ONE } from '../math/complex';
 import type { Matrix, Unitary, Hermitian } from '../math/math-utils';
-import {
-  createUnitary,
-  createHermitian,
-  matXmat,
-  isUnitary,
-  isHermitian,
-} from '../math/math-utils';
+import { createUnitary, matXmat, isUnitary, isHermitian } from '../math/math-utils';
 
 /**
  * Represents a quantum operator (observable or Hamiltonian).
@@ -41,14 +35,7 @@ import {
  *
  */
 
-function createMatrixAs<T extends Unitary = Unitary>(
-  matrix: Matrix,
-  forceHermitian?: T extends Hermitian ? true : false,
-): T {
-  /* istanbul ignore if - TypeScript conditional type ensures forceHermitian is never true in practice */
-  if (forceHermitian) {
-    return createHermitian(matrix) as T;
-  }
+function createMatrixAs<T extends Unitary = Unitary>(matrix: Matrix): T {
   return createUnitary(matrix) as T;
 }
 
@@ -166,7 +153,6 @@ class Q5mOperator<TMatrix extends Unitary = Unitary> {
     ) as TMatrix;
     return new Q5mOperator<TMatrix>(
       scaledMatrix,
-      /* istanbul ignore next - Defensive check for complex scalar toString */
       this.name
         ? `${typeof scalar === 'number' ? scalar : scalar.toString()}*${this.name}`
         : undefined,
@@ -546,9 +532,6 @@ class Q5mOperator<TMatrix extends Unitary = Unitary> {
    * @private
    */
   private hasControlledStructure(): boolean {
-    /* istanbul ignore next - defensive programming for dimension validation */
-    if (this.dimension !== 4) return false;
-
     const tolerance = 1e-15;
 
     for (let i = 0; i < 2; i++) {

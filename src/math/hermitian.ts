@@ -43,7 +43,7 @@ function isHermitian(matrix: Matrix): matrix is Hermitian {
     for (let j = 0; j < n; j++) {
       const rowI = matrix[i];
       const rowJ = matrix[j];
-      /* istanbul ignore next */
+      // every() above skips the holes of a sparse array, so a row can be missing
       if (!rowI || !rowJ) {
         return false;
       }

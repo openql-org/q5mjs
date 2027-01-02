@@ -254,7 +254,6 @@ function gateToCirq(gateName: string, targets: number[], angle?: number): string
   // Check for parameterized gates first
   if (parametrizedGates[baseGate]) {
     const cirqGate = parametrizedGates[baseGate];
-    /* istanbul ignore if */
     if (!angleText) return null;
     const targetArgs = targets.map((q) => `qubits[${q}]`).join(', ');
 
@@ -278,7 +277,6 @@ function gateToCirq(gateName: string, targets: number[], angle?: number): string
     const cirqGate = twoQubitGates[baseGate];
     // Handle controlled phase gate specially (always has parameters)
     if (cirqGate === 'cirq.CZPowGate') {
-      /* istanbul ignore if */
       if (!angleText) return null;
       return `${cirqGate}(exponent=${angleText}/np.pi)(qubits[${targets[0]}], qubits[${targets[1]}])`;
     }

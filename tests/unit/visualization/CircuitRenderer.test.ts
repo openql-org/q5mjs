@@ -1087,4 +1087,19 @@ describe('CircuitRenderer', () => {
       expect(hasParameterizedGate).toBe(true);
     });
   });
+
+  describe('instructions outside the qubit count', () => {
+    it('places a gate on an unknown qubit in the first time step', () => {
+      const circuit = new Circuit(1);
+      circuit.h(0);
+      const [hInstruction] = circuit.instructionsList();
+      // instructions is public, so a target past quantumCount() can be added directly
+      circuit.instructions.push({ gate: hInstruction!.gate, targets: [3] });
+
+      const layout = CircuitRenderer.analyzeLayout(circuit);
+
+      expect(layout.gates).toHaveLength(2);
+      expect(layout.gates[1]!.timeStep).toBe(0);
+    });
+  });
 });

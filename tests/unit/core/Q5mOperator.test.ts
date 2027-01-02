@@ -794,4 +794,35 @@ describe('Q5mOperator', () => {
 
   // Advanced tests moved to:
   // - Q5mOperator.2.test.ts: comprehensive tests, mock tests, and unreachable code tests
+
+  describe('scale() names', () => {
+    it('writes a complex scalar in the name of a named operator', () => {
+      const scalar = complex(0, 1);
+      const scaled = Q5mOperator.pauliX().scale(scalar);
+
+      expect(scaled.name).toBe(`${scalar.toString()}*PauliX`);
+      // i·X = [[0, i], [i, 0]]
+      const m = scaled.getMatrix();
+      expect(m[0]![1]!.re).toBeCloseTo(0);
+      expect(m[0]![1]!.im).toBeCloseTo(1);
+      expect(m[1]![0]!.im).toBeCloseTo(1);
+      expect(m[0]![0]!.abs()).toBeCloseTo(0);
+    });
+
+    it('writes a real scalar in the name of a named operator', () => {
+      const scaled = Q5mOperator.pauliZ().scale(2);
+
+      expect(scaled.name).toBe('2*PauliZ');
+      // 2·Z = [[2, 0], [0, -2]]
+      const m = scaled.getMatrix();
+      expect(m[0]![0]!.re).toBeCloseTo(2);
+      expect(m[1]![1]!.re).toBeCloseTo(-2);
+    });
+
+    it('leaves the name out for an unnamed operator', () => {
+      const scaled = new Q5mOperator([[ONE, ZERO], [ZERO, ONE]]).scale(3);
+
+      expect(scaled.name).toBeUndefined();
+    });
+  });
 });

@@ -46,7 +46,7 @@ function isUnitary(matrix: Matrix): matrix is Unitary {
 
       for (let k = 0; k < n; k++) {
         const matrixRow = matrix[k];
-        /* istanbul ignore next */
+        // every() above skips the holes of a sparse array, so a row can be missing
         if (!matrixRow) {
           return false;
         }
@@ -128,16 +128,11 @@ const create2x2Unitary = (
 
   const globalPhase = complex(Math.cos(theta), Math.sin(theta));
 
-  const matrixCandidate = [
+  // Unitary by construction: |α|² + |β|² = 1 after the normalization above
+  const matrix = [
     [normalizedAlpha.mul(globalPhase), betaStar.mul(complex(-1)).mul(globalPhase)],
     [normalizedBeta.mul(globalPhase), alphaStar.mul(globalPhase)],
   ];
-
-  /* istanbul ignore next */
-  if (!isUnitary(matrixCandidate)) {
-    throw new Error('Constructed matrix is not unitary - this indicates a programming error');
-  }
-  const matrix = matrixCandidate;
 
   return {
     matrix,

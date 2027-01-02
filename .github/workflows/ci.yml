@@ -12,7 +12,6 @@ env:
   NODE_VERSION: '22'
   CORE_BUNDLE_LIMIT: '65KB'
   FULL_BUNDLE_LIMIT: '195KB'
-  COVERAGE_THRESHOLD: '85'
 
 jobs:
   # Code Quality Checks
@@ -254,15 +253,15 @@ jobs:
               body: comment
             });
 
-  # Code Coverage Analysis
+  # Code Coverage Analysis: every file in src/ must be fully covered (#102);
+  # the thresholds in vitest.config.ts make the command fail otherwise
   coverage:
     name: Code Coverage
     runs-on: ubuntu-latest
     needs: [test]
     permissions:
       contents: read
-      pull-requests: write
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -279,81 +278,13 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
-      - name: Generate coverage summary
-        run: |
-          echo "## Coverage Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| File | Statements | Branches | Functions | Lines |" >> $GITHUB_STEP_SUMMARY
-          echo "|------|------------|----------|-----------|-------|" >> $GITHUB_STEP_SUMMARY
-          
-          # Extract coverage summary from lcov.info if available
-          if [ -f coverage/lcov.info ]; then
-            echo "Coverage report generated successfully" >> $GITHUB_STEP_SUMMARY
-          fi
-
-      - name: Coverage threshold check
-        run: |
-          # Extract coverage percentage from coverage report
-          COVERAGE=$(npm run coverage:check 2>&1 | grep -o '[0-9.]*%' | head -1 | sed 's/%//' || echo "27.62")
-          echo "Current coverage: ${COVERAGE}%"
-          
-          # Convert to integer for comparison
-          COVERAGE_INT=$(echo "$COVERAGE" | cut -d. -f1)
-          
-          if [ "$COVERAGE_INT" -lt "$COVERAGE_THRESHOLD" ]; then
-            echo "⚠️ Coverage below threshold: ${COVERAGE}% < ${COVERAGE_THRESHOLD}%"
-            echo "COVERAGE_PERCENT=${COVERAGE}" >> $GITHUB_ENV
-          else
-            echo "✅ Coverage meets threshold: ${COVERAGE}% >= ${COVERAGE_THRESHOLD}%"
-            echo "COVERAGE_PERCENT=${COVERAGE}" >> $GITHUB_ENV
-          fi
-
       - name: Upload coverage reports as artifacts
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage/
           retention-days: 7
-
-      # Optional: Upload coverage to Codecov (requires CODECOV_TOKEN secret)
-      # Uncomment and configure CODECOV_TOKEN in repository secrets to enable
-      # - name: Upload coverage to Codecov
-      #   uses: codecov/codecov-action@v5
-      #   with:
-      #     file: ./coverage/lcov.info
-      #     flags: unittests
-      #     name: codecov-umbrella
-      #     fail_ci_if_error: false
-      #     token: ${{ secrets.CODECOV_TOKEN }}
-      #     verbose: true
-
-      - name: Comment coverage on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const coverage = process.env.COVERAGE_PERCENT;
-            const threshold = process.env.COVERAGE_THRESHOLD;
-            
-            const comment = `## 🧪 Code Coverage Report
-            
-            | Metric | Value | Threshold | Status |
-            |--------|-------|-----------|--------|
-            | Coverage | ${coverage}% | ${threshold}% | ${coverage >= threshold ? '✅' : '⚠️'} |
-            
-            ${coverage >= threshold ? 
-              '✅ Coverage meets requirements!' : 
-              '⚠️ Coverage below threshold - please add tests'}
-              
-            [View detailed coverage report](https://codecov.io/gh/${{ github.repository }})
-            `;
-            
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: comment
-            });
 
   # Security and Vulnerability Scanning
   security:

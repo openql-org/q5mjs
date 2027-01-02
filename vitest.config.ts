@@ -23,7 +23,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.d.ts', 'src/**/index.ts', 'src/**/*.types.ts'],
+      // every source file counts, and each must be fully covered (#102)
+      exclude: ['src/**/*.d.ts'],
+      thresholds: { perFile: true, statements: 100, branches: 100, functions: 100, lines: 100 },
       reportsDirectory: 'coverage',
       reporter: ['text', 'lcov', 'html'],
     },
