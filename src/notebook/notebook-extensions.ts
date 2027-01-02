@@ -36,7 +36,7 @@ function extendCircuitForNotebook(CircuitClass: any): void {
   if (!CircuitClass.prototype._repr_svg_) {
     CircuitClass.prototype._repr_svg_ = function (this: Circuit): string {
       const output = NotebookRenderer.renderCircuit(this, { interactive: false });
-      return output.toSVG() || /* istanbul ignore next */ '';
+      return output.toSVG() || '';
     };
   }
 
@@ -73,7 +73,6 @@ function extendCircuitForNotebook(CircuitClass: any): void {
   }
 
   // JSON export
-  /* istanbul ignore next */
   CircuitClass.prototype.toJSON = function (this: Circuit): unknown {
     return {
       numQubits: this.quantumCount(),

@@ -194,12 +194,10 @@ const matXvec = (matrix: Matrix, vector: Vector): Vector => {
 
     return matrixRow.reduce((sum: Complex, matrixElement: Complex, j: number): Complex => {
       const vectorElement = vector[j];
-      /* istanbul ignore next */
       if (!vectorElement) {
         throw new Error(`Vector element at index ${j} is undefined`);
       }
 
-      /* istanbul ignore next */
       if (!matrixElement || typeof matrixElement.mul !== 'function') {
         throw new Error(`Matrix element [${i}][${j}] is not a valid Complex object`);
       }

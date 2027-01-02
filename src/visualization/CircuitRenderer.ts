@@ -222,13 +222,13 @@ class CircuitRenderer {
 
     // Characters for drawing
     const chars: DrawingChars = {
-      horizontal: /* istanbul ignore next if */ useUnicode ? '─' : '-',
-      vertical: /* istanbul ignore next if */ useUnicode ? '│' : '|',
-      cross: /* istanbul ignore next if */ useUnicode ? '┼' : '+',
-      controlDot: /* istanbul ignore next if */ useUnicode ? '●' : 'o',
-      targetX: /* istanbul ignore next if */ useUnicode ? '⊕' : 'X',
-      corner: /* istanbul ignore next if */ useUnicode ? '└' : '+',
-      tee: /* istanbul ignore next if */ useUnicode ? '├' : '+',
+      horizontal: useUnicode ? '─' : '-',
+      vertical: useUnicode ? '│' : '|',
+      cross: useUnicode ? '┼' : '+',
+      controlDot: useUnicode ? '●' : 'o',
+      targetX: useUnicode ? '⊕' : 'X',
+      corner: useUnicode ? '└' : '+',
+      tee: useUnicode ? '├' : '+',
     };
 
     // Calculate column widths
@@ -452,7 +452,7 @@ class CircuitRenderer {
    * @internal
    */
   private static validateParameters(params: number[]): number[] | undefined {
-    return /* istanbul ignore next if */ params.length > 0 ? params : undefined;
+    return params.length > 0 ? params : undefined;
   }
 
   /**

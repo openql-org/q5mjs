@@ -94,7 +94,6 @@ class Q5mObserver {
       return basis.probabilityLogic(state, index);
     } else {
       const projectors = basis.projectors();
-      /* istanbul ignore next */
       const { prob0 = 0, prob1 = 0 } = this.applyProjectors(state, index, projectors, {
         returnProbabilities: true,
       });
@@ -144,7 +143,6 @@ class Q5mObserver {
     projectors: { P0: Hermitian; P1: Hermitian },
   ): MeasurementResult {
     // Calculate probabilities using applyProjectors
-    /* istanbul ignore next */
     const { prob0 = 0, prob1 = 0 } = this.applyProjectors(state, index, projectors, {
       returnProbabilities: true,
     });
