@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2025 OpenQL Project
 
 import { Circuit } from '@/core/Circuit';
+import { Q5mGate } from '@/core/Q5mGate';
+import { complex } from '@/math/complex';
+import type { Unitary } from '@/math/math-utils';
 import {
   exportToCirq,
   exportToCirqJSON,
@@ -481,6 +484,29 @@ describe('Cirq Converter', () => {
 
       expect(cirqCode).toContain('# Display circuit');
       expect(cirqCode).toContain('print(circuit)');
+    });
+
+    it('leaves out a parameterized gate whose angle is unknown', () => {
+      // A user-defined gate named like a q5m.js parameterized gate, with no angle
+      class NamedGate extends Q5mGate {
+        readonly matrix: Unitary;
+        constructor(readonly name: string, size: number) {
+          super();
+          this.matrix = Array.from({ length: size }, (_, i) =>
+            Array.from({ length: size }, (_, j) => complex(i === j ? 1 : 0, 0)),
+          );
+        }
+      }
+      const circuit = new Circuit(2);
+      circuit.instructions.push({ gate: new NamedGate('RX', 2), targets: [0] });
+      circuit.instructions.push({ gate: new NamedGate('CP', 4), targets: [0, 1] });
+      circuit.h(1);
+
+      const cirqCode = exportToCirq(circuit, { includeComments: false });
+
+      expect(cirqCode).not.toContain('cirq.rx');
+      expect(cirqCode).not.toContain('CZPowGate');
+      expect(cirqCode).toContain('circuit.append(cirq.H(qubits[1]))');
     });
   });
 });

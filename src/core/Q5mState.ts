@@ -230,8 +230,7 @@ abstract class Q5mState<
         return {
           rep: RepType.SPARSE,
           stateVector: undefined,
-          sparseAmplitudes:
-            this.sparseAmplitudes || /* istanbul ignore next */ new Map<number, Amplitude>(),
+          sparseAmplitudes: this.sparseAmplitudes || new Map<number, Amplitude>(),
           csrData: undefined,
           optimizedCSRData: undefined,
         };
@@ -588,14 +587,6 @@ abstract class Q5mState<
   memoryUsage(): number {
     const complexSize = 16;
 
-    if (this.rep !== RepType.DENSE && this.rep !== RepType.SPARSE && this.rep !== RepType.CSR) {
-      console.warn(
-        `Unhandled representation type in memoryUsage(): ${String(this.rep)}, returning 0`,
-      );
-      return 0;
-    }
-
-    /* istanbul ignore next */
     switch (this.rep) {
       case RepType.DENSE:
         if (!this.stateVector) {
@@ -619,7 +610,9 @@ abstract class Q5mState<
         return this.calculateCSRMemoryUsage();
 
       default:
-        /* istanbul ignore next - Unreachable due to early return at line 585 handling all invalid enum values */
+        console.warn(
+          `Unhandled representation type in memoryUsage(): ${String(this.rep)}, returning 0`,
+        );
         return 0;
     }
   }
@@ -803,8 +796,8 @@ abstract class Q5mState<
         const flippedTargetIndex = index ^ 1;
 
         newState[index] = targetUnitary[targetBit]![targetBit]!.mul(amplitude);
-        const existingAmplitude = newState[flippedTargetIndex] || /* istanbul ignore next */ ZERO;
-        newState[flippedTargetIndex] = existingAmplitude.add(
+        // newState holds an amplitude for every basis state
+        newState[flippedTargetIndex] = newState[flippedTargetIndex]!.add(
           targetUnitary[1 - targetBit]![targetBit]!.mul(amplitude),
         );
       }

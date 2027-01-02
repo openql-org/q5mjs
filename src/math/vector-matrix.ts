@@ -67,25 +67,7 @@ function createMatrix(matrix: Complex[][]): Matrix {
     throw new Error('Invalid matrix structure: must be a 2D array of Complex numbers');
   }
 
-  const rows = matrix.length;
-  /* istanbul ignore next */
-  if (rows === 0) {
-    throw new Error('Matrix cannot be empty'); // Defensive code - unreachable due to isMatrix pre-validation
-  }
-
-  const cols = matrix[0]!.length;
-  /* istanbul ignore next */
-  if (cols === 0) {
-    throw new Error('Matrix rows cannot be empty'); // Defensive code - unreachable due to isMatrix pre-validation
-  }
-
-  for (let i = 0; i < rows; i++) {
-    /* istanbul ignore next */
-    if (matrix[i]!.length !== cols) {
-      throw new Error(`Row ${i} has length ${matrix[i]!.length}, expected ${cols}`);
-    }
-  }
-
+  // isMatrix() has checked that the matrix and its rows are non-empty and of equal length
   return matrix;
 }
 
@@ -212,12 +194,10 @@ const matXvec = (matrix: Matrix, vector: Vector): Vector => {
 
     return matrixRow.reduce((sum: Complex, matrixElement: Complex, j: number): Complex => {
       const vectorElement = vector[j];
-      /* istanbul ignore next */
       if (!vectorElement) {
         throw new Error(`Vector element at index ${j} is undefined`);
       }
 
-      /* istanbul ignore next */
       if (!matrixElement || typeof matrixElement.mul !== 'function') {
         throw new Error(`Matrix element [${i}][${j}] is not a valid Complex object`);
       }

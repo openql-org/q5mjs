@@ -402,4 +402,13 @@ describe('Hermitian Matrix Operations', () => {
       expect(isHermitian(mixedState)).toBe(true);
     });
   });
+
+  describe('malformed input', () => {
+    it('returns false for a sparse array with a missing row', () => {
+      // every() skips holes, so only the row check inside the loop sees the missing row
+      const sparse = new Array(2) as ReturnType<typeof complex>[][];
+      sparse[1] = [complex(0, 0), complex(1, 0)];
+      expect(isHermitian(sparse)).toBe(false);
+    });
+  });
 });

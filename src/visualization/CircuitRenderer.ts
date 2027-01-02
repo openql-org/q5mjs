@@ -126,7 +126,7 @@ class CircuitRenderer {
       // Find earliest time step where all qubits are available
       const targetTimes = instruction.targets.map((q) => {
         const lastUsed = qubitLastUsed[q];
-        return /* istanbul ignore next if */ lastUsed !== undefined ? lastUsed + 1 : 0;
+        return lastUsed !== undefined ? lastUsed + 1 : 0;
       });
       const earliestTime = Math.max(0, ...targetTimes);
 
@@ -135,14 +135,8 @@ class CircuitRenderer {
         timeSteps.push([]);
       }
 
-      // Safety check before pushing
-      /* istanbul ignore next if */ if (timeSteps[earliestTime]) {
-        timeSteps[earliestTime].push(instruction);
-      } else {
-        // Fallback: create the array if it doesn't exist
-        /* istanbul ignore next */
-        timeSteps[earliestTime] = [instruction];
-      }
+      // The loop above has created timeSteps[earliestTime]
+      timeSteps[earliestTime]!.push(instruction);
 
       // Update last used time for all qubits in this instruction
       instruction.targets.forEach((q) => {
@@ -228,13 +222,13 @@ class CircuitRenderer {
 
     // Characters for drawing
     const chars: DrawingChars = {
-      horizontal: /* istanbul ignore next if */ useUnicode ? '─' : '-',
-      vertical: /* istanbul ignore next if */ useUnicode ? '│' : '|',
-      cross: /* istanbul ignore next if */ useUnicode ? '┼' : '+',
-      controlDot: /* istanbul ignore next if */ useUnicode ? '●' : 'o',
-      targetX: /* istanbul ignore next if */ useUnicode ? '⊕' : 'X',
-      corner: /* istanbul ignore next if */ useUnicode ? '└' : '+',
-      tee: /* istanbul ignore next if */ useUnicode ? '├' : '+',
+      horizontal: useUnicode ? '─' : '-',
+      vertical: useUnicode ? '│' : '|',
+      cross: useUnicode ? '┼' : '+',
+      controlDot: useUnicode ? '●' : 'o',
+      targetX: useUnicode ? '⊕' : 'X',
+      corner: useUnicode ? '└' : '+',
+      tee: useUnicode ? '├' : '+',
     };
 
     // Calculate column widths
@@ -441,9 +435,8 @@ class CircuitRenderer {
     // Check for parameterized gates (format: GateName(param) or GateName(param1,param2))
     const paramMatch = gateName.match(/\(([^)]+)\)/);
     if (paramMatch) {
-      const paramString = paramMatch[1];
-      /* istanbul ignore if */
-      if (!paramString) return undefined;
+      // [^)]+ matches at least one character
+      const paramString = paramMatch[1]!;
       // Split by comma and parse as numbers
       const params = paramString.split(',').map((p) => parseFloat(p.trim()));
       // Filter out NaN values
@@ -459,7 +452,7 @@ class CircuitRenderer {
    * @internal
    */
   private static validateParameters(params: number[]): number[] | undefined {
-    return /* istanbul ignore next if */ params.length > 0 ? params : undefined;
+    return params.length > 0 ? params : undefined;
   }
 
   /**
@@ -539,7 +532,7 @@ class CircuitRenderer {
 
       for (let t = 0; t < columnWidths.length; t++) {
         const hasControl = relevantGates.some((gate) => gate.timeStep === t);
-        const width = columnWidths[t] ?? /* istanbul ignore next */ 3;
+        const width = columnWidths[t]!;
 
         if (hasControl) {
           controlLine += chars.vertical.repeat(width + 1);

@@ -1959,4 +1959,18 @@ describe('Q5mState - Full Test Suite', () => {
       expect(amplitudes[1]).toEqual(ZERO);
     });
   });
+
+  describe('getRepState() fallbacks', () => {
+    it('returns an empty map for a sparse state without amplitudes', () => {
+      const state = new QubitState(2) as any;
+      state.rep = RepType.SPARSE;
+      state.sparseAmplitudes = undefined;
+
+      const repState = state.getRepState();
+
+      expect(repState.rep).toBe(RepType.SPARSE);
+      expect(repState.sparseAmplitudes).toBeInstanceOf(Map);
+      expect(repState.sparseAmplitudes.size).toBe(0);
+    });
+  });
 });

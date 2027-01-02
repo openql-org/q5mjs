@@ -79,7 +79,6 @@
     "profile:performance": "node scripts/performance-profile.js",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "benchmark:fast": "npm run build && node scripts/benchmark.mjs",
-    "coverage:check": "vitest run --coverage --coverage.reporter=text-summary --silent | grep -E 'All files|%'",
     "size": "npm run build && ls -lah dist/*.js dist/*.mjs | grep -v map",
     "analyze": "npm run build:analyze dist/index.mjs",
     "examples": "npx tsx examples/run.ts",

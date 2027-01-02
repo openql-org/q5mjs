@@ -31,13 +31,13 @@ npm run format:check                    # Prettier, no differences
 npm run typecheck                       # tsc --noEmit, no errors
 npm run lint                            # ESLint, no errors
 npm test                                # unit tests (vitest)
+npm run test:coverage                   # unit tests, every file in src/ fully covered
 npm run test:integration                # integration tests
 npm run build && npm run test:package   # the built package loads with import and require()
 ```
 
 `npm run format` and `npm run lint:fix` fix most formatting and lint problems.
-The tests run on vitest; `npm run test:watch` reruns them on changes, and
-`npm run test:coverage` measures coverage. The end-to-end tests
+The tests run on vitest, and `npm run test:watch` reruns them on changes. The end-to-end tests
 (`npm run test:e2e:headless`) run Cypress.
 
 `.github/workflows/ci.yml` runs these checks on pushes to `main`, `develop/**`
@@ -59,6 +59,13 @@ sizes, coverage and `npm audit`.
   keeps a test that fails without the fix.
 - Floating-point results are compared with `toBeCloseTo()` or an explicit
   tolerance.
+- The unit tests cover every file in `src/` fully: 100% of statements,
+  branches, functions and lines, per file. `npm run test:coverage` fails
+  otherwise, and the report is in `coverage/unit/`. Coverage-ignore comments
+  and excluding source files from coverage are not allowed; only declaration
+  files (`*.d.ts`) are left out. Code that cannot be reached is removed or
+  restructured instead, and the commit message says why it could not be
+  reached.
 - Tests are self-contained: expected values are written in the test or in a
   file in the repository. No file in the repository refers to local paths such
   as a home directory or a temporary directory, which can contain personal

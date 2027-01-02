@@ -94,7 +94,6 @@ class Q5mObserver {
       return basis.probabilityLogic(state, index);
     } else {
       const projectors = basis.projectors();
-      /* istanbul ignore next */
       const { prob0 = 0, prob1 = 0 } = this.applyProjectors(state, index, projectors, {
         returnProbabilities: true,
       });
@@ -144,7 +143,6 @@ class Q5mObserver {
     projectors: { P0: Hermitian; P1: Hermitian },
   ): MeasurementResult {
     // Calculate probabilities using applyProjectors
-    /* istanbul ignore next */
     const { prob0 = 0, prob1 = 0 } = this.applyProjectors(state, index, projectors, {
       returnProbabilities: true,
     });
@@ -162,13 +160,10 @@ class Q5mObserver {
     const probability = outcome === 0 ? normalizedProb0 : normalizedProb1;
 
     // State collapse
-    const { collapsedState } = this.applyProjectors(state, index, projectors, {
+    // applyProjectors always returns collapsedState when collapseState is given
+    const collapsedState = this.applyProjectors(state, index, projectors, {
       collapseState: outcome,
-    });
-    /* istanbul ignore next */
-    if (!collapsedState) {
-      throw new Error('Failed to collapse state'); // Defensive code - applyProjectors should always return collapsedState when collapseState option is provided
-    }
+    }).collapsedState!;
 
     return {
       measureIndex: index,
@@ -213,8 +208,7 @@ class Q5mObserver {
 
         if ((i & ~mask) === (j & ~mask)) {
           const amplitude_j = stateVector[j];
-          /* istanbul ignore next */
-          if (!amplitude_j) continue; // Defensive code - complex numbers are never null in this implementation
+          if (!amplitude_j) continue;
 
           // Apply P0
           const p0Element = projectors.P0[iBit]?.[jBit];

@@ -3,6 +3,9 @@
 
 import { CircuitRenderer } from '@/visualization/CircuitRenderer';
 import { Circuit } from '@/core/Circuit';
+import { Q5mGate } from '@/core/Q5mGate';
+import { complex } from '@/math/complex';
+import type { Unitary } from '@/math/math-utils';
 
 describe('CircuitRenderer', () => {
   describe('Circuit Layout Analysis', () => {
@@ -1085,6 +1088,42 @@ describe('CircuitRenderer', () => {
       // Test that both parameterized and non-parameterized gates are handled
       const hasParameterizedGate = layout1.gates.some(g => g.parameters && g.parameters.length > 0);
       expect(hasParameterizedGate).toBe(true);
+    });
+  });
+
+  describe('instructions outside the qubit count', () => {
+    it('places a gate on an unknown qubit in the first time step', () => {
+      const circuit = new Circuit(1);
+      circuit.h(0);
+      const [hInstruction] = circuit.instructionsList();
+      // instructions is public, so a target past quantumCount() can be added directly
+      circuit.instructions.push({ gate: hInstruction!.gate, targets: [3] });
+
+      const layout = CircuitRenderer.analyzeLayout(circuit);
+
+      expect(layout.gates).toHaveLength(2);
+      expect(layout.gates[1]!.timeStep).toBe(0);
+    });
+  });
+
+  describe('gate names with parentheses', () => {
+    it('gives no parameters when the parentheses hold no number', () => {
+      // A user-defined gate whose name has parentheses but no numeric parameter
+      class NamedGate extends Q5mGate {
+        readonly matrix: Unitary = [
+          [complex(1, 0), complex(0, 0)],
+          [complex(0, 0), complex(1, 0)],
+        ];
+        constructor(readonly name: string) {
+          super();
+        }
+      }
+      const circuit = new Circuit(1);
+      circuit.instructions.push({ gate: new NamedGate('G(theta)'), targets: [0] });
+
+      const layout = CircuitRenderer.analyzeLayout(circuit);
+
+      expect(layout.gates[0]!.parameters).toBeUndefined();
     });
   });
 });
